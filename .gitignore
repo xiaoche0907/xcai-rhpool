@@ -35,6 +35,8 @@ web/dist/
 cmd/setup/payload/*
 !cmd/setup/payload/README.txt
 dist/
+build/
+tools/
 
 # captures / dumps / scratch
 参考/

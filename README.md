@@ -49,22 +49,24 @@ XCAI-RHPool 是一个运行在本机的反向代理网关。它把 RunningHub「
 ## 下载与安装
 
 1. 到 [Releases](https://github.com/xiaoche0907/xcai-rhpool/releases/latest) 下载 `RH2API-Setup-v1.0.0.exe`。
-2. 双击运行。安装向导只有三步：安装目录（默认 `%LOCALAPPDATA%\Programs\RH2API`）→ 管理员账号密码（回车自动生成随机密码）→ 是否开机自启。
-3. 安装完成后服务自动启动并打开控制台，窗口里会打印访问地址、管理员账号密码。
+2. 双击运行，按向导点「下一步」。第一步选择安装范围：「仅为我安装」不需要管理员权限，装到 `%LOCALAPPDATA%\Programs\RH2API`；「为所有用户安装」装到 `Program Files`，需要管理员授权。
+3. 接着选择安装目录、是否创建桌面快捷方式、是否开机自启。
+4. 完成页勾选「立即启动」，会自动拉起服务并打开控制台，同时弹窗显示管理员账号与随机生成的密码（密码也保存在安装目录的「首次登录.txt」）。
 
 > 安装包没有代码签名，首次运行 Windows SmartScreen 会提示「未知发布者」，点「更多信息 → 仍要运行」即可。
 
-安装器支持以下参数，便于批量部署：
+安装器基于 Inno Setup，支持标准命令行参数，便于批量部署：
 
 ```powershell
-RH2API-Setup.exe                       # 交互安装
-RH2API-Setup.exe -silent               # 静默安装，全部默认值
-RH2API-Setup.exe -dir D:\RH2API        # 指定安装目录
-RH2API-Setup.exe -no-launch            # 装完不启动
-RH2API-Setup.exe -uninstall            # 卸载（会删除 data 目录）
+RH2API-Setup-v1.0.0.exe                                  # 交互安装
+RH2API-Setup-v1.0.0.exe /VERYSILENT                      # 静默安装，默认值
+RH2API-Setup-v1.0.0.exe /CURRENTUSER /DIR="D:\RH2API"    # 当前用户 + 指定目录
+RH2API-Setup-v1.0.0.exe /ALLUSERS                        # 为所有用户安装
 ```
 
-再次运行安装包即为升级：会停掉旧进程、替换程序，`.env` 与 `data` 目录（账号、Key、任务记录）全部保留。
+卸载走「设置 → 应用」，或运行安装目录下的 `unins000.exe`。卸载只删程序文件，`data` 目录（账号、Key、任务记录）和 `.env` 会保留。
+
+再次运行安装包即为升级：会停掉旧进程、替换程序，`.env` 与 `data` 目录全部保留。
 
 ## 快速上手
 
@@ -173,12 +175,14 @@ go run ./cmd/runninghub2api
 
 ### 打包 Windows 安装包
 
+安装包用 [Inno Setup](https://jrsoftware.org/isinfo.php) 6 生成，脚本在 `installer/installer.iss`。
+
 ```powershell
-.\build_setup.ps1              # 完整构建：前端 → 主程序 → 安装器
+.\build_setup.ps1              # 完整构建：前端 → 主程序 → 启动器 → 安装包
 .\build_setup.ps1 -SkipWeb     # 跳过前端构建
 ```
 
-产物在 `dist\RH2API-Setup.exe`。安装器内部通过 `go:embed` 把主程序和控制台静态文件打进单个 exe，最终用户机器上不需要 Go 或 Node。
+需要 Go、Node 和 Inno Setup（默认找 `tools\InnoSetup\ISCC.exe`，也可改脚本里的路径）。产物是 `dist\RH2API-Setup-v1.0.0.exe`，最终用户机器上不需要 Go 或 Node。
 
 ### 服务器部署
 
