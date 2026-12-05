@@ -14,6 +14,8 @@ type QCTaskMeta struct {
 	CreationMode string         `json:"creation_mode"`
 	AllowPaid    bool           `json:"allow_paid"`
 	Params       map[string]any `json:"params"`
+	// ImageKeys: model IMAGE param keys, so queued retries upload refs into the right key.
+	ImageKeys []string `json:"image_keys,omitempty"`
 }
 
 func ParseQCTaskMetaJSON(raw string) (QCTaskMeta, bool) {

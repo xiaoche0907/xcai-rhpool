@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Button, Input, ModalShell } from 'nanocat-ui'
 import FilterToolbar from '@/components/ai/FilterToolbar.vue'
+import BrowserLoginModal from '@/components/BrowserLoginModal.vue'
 import MetricStrip from '@/components/ai/MetricStrip.vue'
 import PagePanel from '@/components/ai/PagePanel.vue'
 import TableShell from '@/components/ai/TableShell.vue'
@@ -24,6 +25,13 @@ const loading = ref(false)
 const batchBusy = ref(false)
 const showImport = ref(false)
 const showAdd = ref(false)
+const showBrowserLogin = ref(false)
+const showSpace = ref(false)
+const spaceRow = ref(null)
+const spaceTeams = ref([])
+const spaceCurrent = ref('')
+const spaceLoading = ref(false)
+const spaceHint = ref('')
 const keyword = ref('')
 const statusFilter = ref('')
 const dispatchFilter = ref('')
@@ -131,6 +139,7 @@ async function runRowAction(row, action) {
   if (action === 'enable') return enableOne(row)
   if (action === 'disable') return disableOne(row)
   if (action === 'clearCooldown') return clearCooldownOne(row)
+  if (action === 'space') return switchSpaceOne(row)
   if (action === 'delete') return deleteOne(row)
 }
 
@@ -399,6 +408,12 @@ function goPage(next) {
   refresh()
 }
 
+async function onBrowserLoginCreated(account) {
+  error.value = ''
+  okmsg.value = account?.email ? `已通过扫码登录加入 ${account.email}` : '已通过扫码登录加入号池'
+  await refresh()
+}
+
 async function doAdd() {
   error.value = ''
   okmsg.value = ''
@@ -588,6 +603,44 @@ async function clearCooldownOne(row) {
   busyId.value = row.id
   try {
     await api.clearAccountCooldown(row.id)
+    await refresh()
+  } catch (e) {
+    error.value = e.message || String(e)
+  } finally {
+    busyId.value = 0
+  }
+}
+
+async function switchSpaceOne(row) {
+  if (!row?.id) return
+  spaceRow.value = row
+  spaceCurrent.value = row.team_id || ''
+  spaceTeams.value = []
+  spaceHint.value = ''
+  showSpace.value = true
+  spaceLoading.value = true
+  try {
+    const res = await api.fetchAccountTeams(row.id)
+    spaceTeams.value = Array.isArray(res?.data) ? res.data : []
+    if (!spaceTeams.value.length) {
+      spaceHint.value = '该账号在上游没有可切换的团队（可能只是个人账号）'
+    }
+  } catch (e) {
+    spaceHint.value = `拉取团队列表失败：${e.message || e}`
+  } finally {
+    spaceLoading.value = false
+  }
+}
+
+async function applySpaceOne(teamId) {
+  const row = spaceRow.value
+  if (!row?.id) return
+  error.value = ''
+  busyId.value = row.id
+  try {
+    await api.setAccountTeam(row.id, teamId || '')
+    showSpace.value = false
+    runLog.success(`${row.email || row.id} 空间已切换为 ${teamId ? '团队' : '个人'}`)
     await refresh()
   } catch (e) {
     error.value = e.message || String(e)
@@ -1153,6 +1206,14 @@ onUnmounted(() => {
             >
               批量清除冷却
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              :root-class="toolbarButtonClass"
+              @click="error = ''; showBrowserLogin = true"
+            >
+              扫码登录
+            </Button>
             <Button size="sm" :root-class="toolbarButtonClass" @click="openAdd">
               添加账号
             </Button>
@@ -1380,6 +1441,14 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
+            class="block w-full px-3 py-1.5 text-left text-xs hover:bg-muted/60"
+            :disabled="busyId === actionMenuRow.id || batchBusy"
+            @click="runRowAction(actionMenuRow, 'space')"
+          >
+            {{ actionMenuRow.team_id ? '空间：团队' : '空间：个人' }}
+          </button>
+          <button
+            type="button"
             class="block w-full px-3 py-1.5 text-left text-xs text-[hsl(var(--tone-error-strong))] hover:bg-muted/60"
             :disabled="busyId === actionMenuRow.id || batchBusy"
             @click="runRowAction(actionMenuRow, 'delete')"
@@ -1389,6 +1458,49 @@ onUnmounted(() => {
         </div>
       </Teleport>
     </PagePanel>
+
+    <BrowserLoginModal
+      :open="showBrowserLogin"
+      @close="showBrowserLogin = false"
+      @created="onBrowserLoginCreated"
+    />
+
+    <ModalShell
+      :open="showSpace"
+      title="切换空间"
+      :description="spaceRow ? `${spaceRow.email || spaceRow.id} · 计费走团队钱包还是个人余额` : ''"
+      size-class="max-w-md"
+      close-on-overlay
+      @close="showSpace = false"
+    >
+      <div class="space-y-2">
+        <div v-if="spaceLoading" class="text-xs text-muted-foreground">正在向上游查询团队…</div>
+        <div v-if="spaceHint" class="text-xs text-amber-600">{{ spaceHint }}</div>
+        <button
+          v-for="t in spaceTeams"
+          :key="t.team_id"
+          type="button"
+          class="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-muted"
+          :class="spaceCurrent === t.team_id ? 'border-primary' : 'border-border'"
+          @click="applySpaceOne(t.team_id)"
+        >
+          <span>
+            <span class="font-medium">{{ t.name }}</span>
+            <span v-if="t.member_count" class="ml-2 text-xs text-muted-foreground">{{ t.member_count }} 人</span>
+          </span>
+          <span v-if="spaceCurrent === t.team_id" class="text-xs text-primary">当前</span>
+        </button>
+        <button
+          type="button"
+          class="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-muted"
+          :class="!spaceCurrent ? 'border-primary' : 'border-border'"
+          @click="applySpaceOne('')"
+        >
+          <span class="font-medium">个人空间</span>
+          <span v-if="!spaceCurrent" class="text-xs text-primary">当前</span>
+        </button>
+      </div>
+    </ModalShell>
 
     <ModalShell
       :open="showAdd"

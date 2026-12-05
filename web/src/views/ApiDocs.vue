@@ -35,7 +35,15 @@ const sections = computed(() => [
       {
         label: '当前可用 model',
         lang: 'text',
-        code: `生图（默认同步）
+        code: `生图（默认同步 · 与 RunningHub「快捷创作」下拉一一对应）
+  GET /v1/models                        27 行（一个模型家族一行）
+  GET /v1/models?flat=1                 52 条（文生图/图生图变体各一条）
+  GET /v1/models?include=legacy         追加下面两个旧的免费模型
+  例：seedream-v5.5、kling-v4-image、kling-v4-long-image、
+      gpt-image-2.5-sunburst-official-stable、nano-banana-pro-official-stable …
+  带参考图自动走图生图变体；单模型参数协议见 GET /v1/models/{id}
+
+旧的免费生图
   nano-banana2-low-cost          Nano Banana2-Low-Cost
   gpt-image-2-low-cost           GPT Image2.0-Low-Cost
 

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/trae/runninghub2api/internal/accounts"
+	"github.com/trae/runninghub2api/internal/browserlogin"
 	"github.com/trae/runninghub2api/internal/config"
 	"github.com/trae/runninghub2api/internal/egress"
 	"github.com/trae/runninghub2api/internal/provider/runninghub"
@@ -35,6 +36,9 @@ type Server struct {
 	egress       *egress.Manager
 	mux          *http.ServeMux
 	sessions     *sessionStore
+	browserLogin *browserlogin.Manager
+	// imageCatalog caches the quick-creation (QC) image models + param schemas.
+	imageCatalog imageCatalogCache
 }
 
 func New(cfg config.Config, st *store.Store, pool *accounts.Pool, worker *tasks.Worker, dailyClaimer *accounts.DailyLoginClaimer) *Server {
@@ -47,6 +51,7 @@ func New(cfg config.Config, st *store.Store, pool *accounts.Pool, worker *tasks.
 		egress:       egress.NewManager(st),
 		mux:          http.NewServeMux(),
 		sessions:     newSessionStore(st, 7*24*time.Hour),
+		browserLogin: browserlogin.NewManager(os.Getenv("RH2API_BROWSER_PATH"), 6*time.Minute),
 	}
 	s.routes()
 	return s
@@ -64,8 +69,27 @@ func (s *Server) Handler() http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		// /v1 请求留一行访问日志：插件接入时靠它定位「请求打到了哪个路径」。
+		if strings.HasPrefix(r.URL.Path, "/v1/") {
+			rec := &accessRecorder{ResponseWriter: w, status: http.StatusOK}
+			started := time.Now()
+			s.mux.ServeHTTP(rec, r)
+			log.Printf("[access] %s %s -> %d (%s)", r.Method, r.URL.Path, rec.status, time.Since(started).Round(time.Millisecond))
+			return
+		}
 		s.mux.ServeHTTP(w, r)
 	})
+}
+
+// accessRecorder remembers the status code for the /v1 access log.
+type accessRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (a *accessRecorder) WriteHeader(code int) {
+	a.status = code
+	a.ResponseWriter.WriteHeader(code)
 }
 
 func (s *Server) routes() {
@@ -102,6 +126,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/admin/accounts/claim-daily-login", s.withActor(s.handleClaimDailyLogin))
 	s.mux.HandleFunc("/admin/accounts/", s.withActor(s.handleAdminAccountByID))
 	s.mux.HandleFunc("/admin/accounts", s.withActor(s.handleAdminAccounts))
+	s.mux.HandleFunc("/admin/accounts/browser-login", s.withAdmin(s.handleBrowserLoginStart))
+	s.mux.HandleFunc("/admin/accounts/browser-login/", s.withAdmin(s.handleBrowserLoginByID))
 	s.mux.HandleFunc("/admin/tasks", s.withActor(s.handleAdminTasks))
 	s.mux.HandleFunc("/admin/templates", s.withActor(s.handleAdminTemplates))
 	s.mux.HandleFunc("/admin/templates/", s.withActor(s.handleAdminTemplateByID))
@@ -131,6 +157,18 @@ func (s *Server) spaHandler() http.HandlerFunc {
 		full := filepath.Join(webDir, filepath.Clean("/"+path))
 		if st, err := os.Stat(full); err == nil && !st.IsDir() {
 			fileServer.ServeHTTP(w, r)
+			return
+		}
+		// API 路径不能回落到 SPA：base url 填错（例如多写一层 /v1）时，
+		// 返回 index.html 会让客户端只看到 "Unexpected token '<'"，很难排查。
+		if path == "/v1" || strings.HasPrefix(path, "/v1/") {
+			writeJSON(w, http.StatusNotFound, map[string]any{
+				"error": map[string]any{
+					"message": "unknown API path " + path + "；base url 只填到端口，例如 http://127.0.0.1:8088（不要再加 /v1，网关会自己拼 /v1/models）",
+					"path":    path,
+					"type":    "invalid_request_error",
+				},
+			})
 			return
 		}
 		if _, err := os.Stat(index); err == nil {
@@ -448,6 +486,7 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 	creationMode := ""
 	allowPaid := false
 	qcParams := map[string]any{}
+	qcImageKeys := []string{}
 	var imagePath string
 	var nodeInfoList []runninghub.NodeInput
 	extraImages := map[string][]byte{}
@@ -594,6 +633,7 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 			CreationMode   string                 `json:"creation_mode"`
 			AllowPaid      *bool                  `json:"allow_paid"`
 			QCParams       map[string]any         `json:"qc_params"`
+			QCImageKeys    []string               `json:"qc_image_keys"`
 			NodeInfoList   []runninghub.NodeInput `json:"node_info_list"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -629,6 +669,11 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 		}
 		if body.QCParams != nil {
 			qcParams = body.QCParams
+		}
+		for _, k := range body.QCImageKeys {
+			if k = strings.TrimSpace(k); k != "" {
+				qcImageKeys = append(qcImageKeys, k)
+			}
 		}
 		if strings.TrimSpace(body.AccessPassword) != "" {
 			accessPassword = strings.TrimSpace(body.AccessPassword)
@@ -718,6 +763,7 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 			CreationMode: creationMode,
 			AllowPaid:    allowPaid,
 			Params:       qcParams,
+			ImageKeys:    qcImageKeys,
 		}
 		if nodes, err := runninghub.EncodeQCTaskMetaNode(meta); err == nil {
 			nodeInfoList = nodes
@@ -727,7 +773,13 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 			uploadsDir := filepath.Join(s.cfg.DataDir, "uploads")
 			_ = os.MkdirAll(uploadsDir, 0o755)
 			i := 0
-			for key, raw := range extraImages {
+			keys := make([]string, 0, len(extraImages))
+			for key := range extraImages {
+				keys = append(keys, key)
+			}
+			sort.Strings(keys) // keep reference order deterministic
+			for _, key := range keys {
+				raw := extraImages[key]
 				if len(raw) == 0 {
 					continue
 				}
@@ -1030,6 +1082,7 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 		Email:           acc.Email,
 		Password:        acc.Password,
 		AccessToken:     acc.AccessToken,
+		TeamID:          acc.TeamID,
 		AnonymousID:     acc.AnonymousID,
 		FingerprintJSON: acc.FingerprintJSON,
 		Prompt:          prompt,
@@ -1043,6 +1096,7 @@ func (s *Server) createVideo(w http.ResponseWriter, r *http.Request) {
 		CategoryID:      categoryID,
 		CreationMode:    creationMode,
 		QCParams:        qcParams,
+		QCImageKeys:     qcImageKeys,
 		AllowPaid:       allowPaid,
 		AccessPassword:  accessPassword,
 		NodeInfoList:    nodeInfoList,
@@ -1383,6 +1437,72 @@ func (s *Server) rejectForeignAccountEmail(actor Actor, email string) error {
 	return nil
 }
 
+// resolveTeamCode 把团队短码换成上游数字 teamId；换不到返回空串。
+func (s *Server) resolveTeamCode(accountID int64, code string) string {
+	acc, err := s.store.GetAccount(accountID)
+	if err != nil {
+		return ""
+	}
+	sess, err := s.egress.NewClientForAccount(acc, s.cfg.BaseURL)
+	if err != nil {
+		return ""
+	}
+	if at := strings.TrimSpace(acc.AccessToken); at != "" {
+		sess.Client.SetAccessToken(at)
+	}
+	raw, err := sess.Client.MyTeams()
+	if err != nil {
+		return ""
+	}
+	list, _ := raw["data"].([]any)
+	for _, item := range list {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		if strings.EqualFold(strAny(m["teamCode"]), code) {
+			return strAny(m["teamId"])
+		}
+	}
+	return ""
+}
+
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// pickCurrentTeam 从 /uc/team/my-teams 的返回里挑默认团队：
+// 优先 isCurrent，其次第一个。
+func pickCurrentTeam(raw map[string]any) string {
+	list, _ := raw["data"].([]any)
+	pick := ""
+	for _, item := range list {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		tid := strAny(m["teamId"])
+		if tid == "" {
+			continue
+		}
+		if pick == "" {
+			pick = tid
+		}
+		if cur, _ := m["isCurrent"].(bool); cur {
+			return tid
+		}
+	}
+	return pick
+}
+
 func (s *Server) handleAdminAccountByID(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/admin/accounts/")
 	path = strings.Trim(path, "/")
@@ -1618,6 +1738,83 @@ func (s *Server) handleAdminAccountByID(w http.ResponseWriter, r *http.Request) 
 		}
 		acc.PublicView()
 		writeJSON(w, http.StatusOK, acc)
+	case action == "teams" && r.Method == http.MethodGet:
+		// 拉取该账号可切换的团队（计费主体），控制台用它做「空间」下拉。
+		if !s.requireAccountOwner(w, r, id) {
+			return
+		}
+		acc, err := s.store.GetAccount(id)
+		if err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "not found"})
+			return
+		}
+		sess, err := s.egress.NewClientForAccount(acc, s.cfg.BaseURL)
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error()})
+			return
+		}
+		if at := strings.TrimSpace(acc.AccessToken); at != "" {
+			sess.Client.SetAccessToken(at)
+		}
+		raw, err := sess.Client.MyTeams()
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error()})
+			return
+		}
+		teams := make([]map[string]any, 0, 4)
+		if list, ok := raw["data"].([]any); ok {
+			for _, item := range list {
+				m, ok := item.(map[string]any)
+				if !ok {
+					continue
+				}
+				teams = append(teams, map[string]any{
+					"team_id":      strAny(m["teamId"]),
+					"name":         strAny(m["name"]),
+					"team_code":    strAny(m["teamCode"]),
+					"member_count": m["memberCount"],
+					"is_current":   m["isCurrent"],
+				})
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"data":     teams,
+			"team_id":  acc.TeamID,
+			"personal": "个人空间",
+		})
+	case action == "team" && r.Method == http.MethodPost:
+		if !s.requireAccountOwner(w, r, id) {
+			return
+		}
+		var body struct {
+			TeamID string `json:"team_id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid json"})
+			return
+		}
+		teamID := strings.TrimSpace(body.TeamID)
+		if teamID != "" && !isAllDigits(teamID) {
+			// 允许填团队短码（如 SNQNXIQG0SKC）；上游只认数字 teamId，这里换掉。
+			if resolved := s.resolveTeamCode(id, teamID); resolved != "" {
+				teamID = resolved
+			}
+		}
+		if err := s.store.UpdateAccountTeamID(id, teamID); err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				writeJSON(w, http.StatusNotFound, map[string]any{"error": "not found"})
+				return
+			}
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+			return
+		}
+		acc, err := s.store.GetAccount(id)
+		if err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "not found"})
+			return
+		}
+		acc.PublicView()
+		writeJSON(w, http.StatusOK, acc)
 	case action == "max-concurrency" && r.Method == http.MethodPost:
 		if !s.requireAccountOwner(w, r, id) {
 			return
@@ -1715,6 +1912,18 @@ func (s *Server) refreshAccount(w http.ResponseWriter, id int64) {
 		}
 		if e == nil {
 			accounts.RefreshFreeQuota(s.store, client, id)
+		}
+		// 手工添加/导入的账号可能没绑团队，这里兜底自动绑一次，
+		// 否则出图会退到个人余额（通常为 0）报积分不足。
+		if strings.TrimSpace(acc.TeamID) == "" {
+			if raw, e2 := client.MyTeams(); e2 == nil {
+				if pick := pickCurrentTeam(raw); pick != "" {
+					if e3 := s.store.UpdateAccountTeamID(id, pick); e3 == nil {
+						acc.TeamID = pick
+						log.Printf("[accounts] account=%d 刷新时自动绑定团队 %s", id, pick)
+					}
+				}
+			}
 		}
 		return e
 	})

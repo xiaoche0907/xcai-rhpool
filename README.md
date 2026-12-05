@@ -39,6 +39,32 @@ curl -X POST http://127.0.0.1:8088/admin/sync/accounts \
   -d '{"accounts":[{"email":"a@b.com","password":"plain","source":"sync","status":"active"}]}'
 ```
 
+## 扫码 / 验证码登录（全程在控制台里）
+
+RunningHub 的微信扫码是 OAuth 跳转、手机号登录带验证码保护，纯 HTTP 客户端做不到。
+号池管理页点「扫码登录」后，后端在本机起一个真实浏览器（窗口挪到屏幕外，不打扰你），
+所有交互都在控制台弹窗里完成：
+
+- **手机号验证码**（`mode=sms`，走 www.runninghub.ai）：填手机号 → 发码 → 填 6 位验证码 → 登录。
+  这里拿到的 token 直接就是提交任务用的，和号池其它账号同站。
+- **微信扫码**（`mode=wechat`，走 www.runninghub.cn）：后端把登录弹窗里的微信二维码截图回传，
+  控制台直接显示二维码，手机扫码即可。注意：这枚 token 来自 .cn 站，第一次接入建议先用一次
+  `/v1/videos` 验证能否在 .ai 提交。
+- **window**：兜底模式，弹一个可见窗口自己登。
+
+登录成功后自动读取 `Rh-Accesstoken` / `Rh-Refreshtoken` / 浏览器指纹写入号池；账号没有密码，
+到期靠 `POST /uc/token/refresh` 自动续期。浏览器可用 `RH2API_BROWSER_PATH` 指定，默认探测 Edge/Chrome。
+
+```bash
+# 开一个手机号登录会话
+curl -X POST http://127.0.0.1:8088/admin/accounts/browser-login \
+  -H "Authorization: Bearer <console-session-token>" -H "Content-Type: application/json" -d '{"mode":"sms"}'
+# 发码 / 提交验证码 / 取二维码
+curl -X POST http://127.0.0.1:8088/admin/accounts/browser-login/<id>/sms -d '{"phone":"138..."}'
+curl -X POST http://127.0.0.1:8088/admin/accounts/browser-login/<id>/sms/verify -d '{"code":"123456"}'
+curl http://127.0.0.1:8088/admin/accounts/browser-login/<id>/qrcode
+```
+
 ## 下游生视频 / 任意 AI 应用
 
 ```bash

@@ -21,6 +21,9 @@ type Client struct {
 	BaseURL      string
 	AnonymousID  string
 	AccessToken  string
+	// TeamID, when set, is sent as X-Team-Id so RH bills against the team
+	// wallet instead of the personal one. Empty = personal space.
+	TeamID       string
 	HTTP         *http.Client
 	UserAgent    string
 	ExtraHeaders map[string]string
@@ -167,6 +170,36 @@ func MD5Hex(s string) string {
 
 func (c *Client) SetAccessToken(token string) { c.AccessToken = token }
 
+// SetTeamID switches billing to the team wallet. Empty string = personal space.
+func (c *Client) SetTeamID(teamID string) { c.TeamID = strings.TrimSpace(teamID) }
+
+// MyTeams lists the teams (billing subjects) this account can switch to.
+// The console calls it right after a login so the user does not have to
+// paste a numeric team id by hand.
+func (c *Client) MyTeams() (map[string]any, error) {
+	return c.getJSON("/uc/team/my-teams")
+}
+
+// getJSON performs a GET and decodes the RH JSON envelope.
+func (c *Client) getJSON(path string) (map[string]any, error) {
+	req, err := http.NewRequest(http.MethodGet, c.BaseURL+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = c.headers(nil)
+	res, err := c.HTTP.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	raw, _ := io.ReadAll(res.Body)
+	var decoded map[string]any
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		return nil, fmt.Errorf("%s non-json HTTP %d: %s", path, res.StatusCode, truncate(string(raw), 200))
+	}
+	return decoded, nil
+}
+
 func (c *Client) headers(extra map[string]string) http.Header {
 	h := http.Header{}
 	h.Set("Accept", "application/json, text/plain, */*")
@@ -198,6 +231,9 @@ func (c *Client) headers(extra map[string]string) http.Header {
 	if c.AccessToken != "" {
 		h.Set("Authorization", "Bearer "+c.AccessToken)
 	}
+	if tid := strings.TrimSpace(c.TeamID); tid != "" {
+		h.Set("X-Team-Id", tid)
+	}
 	for k, v := range extra {
 		h.Set(k, v)
 	}
@@ -205,6 +241,11 @@ func (c *Client) headers(extra map[string]string) http.Header {
 }
 
 func (c *Client) postJSON(path string, body any, allowCodes ...int) (map[string]any, error) {
+	return c.postJSONWith(path, body, nil, allowCodes...)
+}
+
+// postJSONWith is postJSON plus extra request headers (e.g. a refresh-token bearer).
+func (c *Client) postJSONWith(path string, body any, extraHeaders map[string]string, allowCodes ...int) (map[string]any, error) {
 	if len(allowCodes) == 0 {
 		allowCodes = []int{0}
 	}
@@ -216,7 +257,7 @@ func (c *Client) postJSON(path string, body any, allowCodes ...int) (map[string]
 	if err != nil {
 		return nil, err
 	}
-	req.Header = c.headers(nil)
+	req.Header = c.headers(extraHeaders)
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, err
@@ -255,6 +296,76 @@ func (c *Client) PwdLogin(email, passwordPlain string) (map[string]any, error) {
 		"email":    email,
 		"password": MD5Hex(passwordPlain),
 	})
+}
+
+// RefreshAccessToken exchanges a stored refresh token for a new access token.
+// RH web: POST /uc/token/refresh with Authorization: Bearer <localStorage Rh-Refreshtoken>.
+// 这条链路不需要密码，是微信扫码 / 手机验证码账号的唯一续期方式。
+func (c *Client) RefreshAccessToken(refreshToken string) (map[string]any, error) {
+	rt := strings.TrimSpace(refreshToken)
+	if rt == "" {
+		return nil, fmt.Errorf("refresh token required")
+	}
+	return c.postJSONWith("/uc/token/refresh", map[string]any{}, map[string]string{
+		"Authorization": "Bearer " + rt,
+	})
+}
+
+// ExtractTokens pulls access/refresh tokens out of a login-style response.
+func ExtractTokens(res map[string]any) (string, string) {
+	at := firstNonEmpty(
+		asString(nested(res, "data", "access_token")),
+		asString(nested(res, "data", "accessToken")),
+	)
+	rt := firstNonEmpty(
+		asString(nested(res, "data", "refresh_token")),
+		asString(nested(res, "data", "refreshToken")),
+	)
+	return at, rt
+}
+
+// ResolveAccessToken makes the client usable with whatever credentials the account has:
+// fresh AT → refresh-token exchange → password login → stale AT (last resort).
+// Returns tokens worth persisting ("" when the existing ones stay valid).
+func (c *Client) ResolveAccessToken(at, rt, email, password string, skew time.Duration) (string, string, error) {
+	at = strings.TrimSpace(at)
+	if AccessTokenFresh(at, skew) {
+		c.SetAccessToken(at)
+		return "", "", nil
+	}
+	if strings.TrimSpace(rt) != "" {
+		if login, err := c.RefreshAccessToken(rt); err == nil {
+			if tok, newRT := ExtractTokens(login); tok != "" {
+				c.SetAccessToken(tok)
+				return tok, newRT, nil
+			}
+		}
+	}
+	if strings.TrimSpace(email) != "" && strings.TrimSpace(password) != "" {
+		login, err := c.PwdLogin(email, password)
+		if err != nil {
+			if at != "" {
+				c.SetAccessToken(at)
+				return "", "", nil
+			}
+			return "", "", err
+		}
+		tok, newRT := ExtractTokens(login)
+		if tok == "" {
+			if at != "" {
+				c.SetAccessToken(at)
+				return "", "", nil
+			}
+			return "", "", fmt.Errorf("login missing access_token")
+		}
+		c.SetAccessToken(tok)
+		return tok, newRT, nil
+	}
+	if at != "" {
+		c.SetAccessToken(at)
+		return "", "", nil
+	}
+	return "", "", fmt.Errorf("email+password or access_token required")
 }
 
 // GetConfig returns system config (includes turnstileSiteKey).

@@ -28,6 +28,8 @@ type RunInput struct {
 	Email           string
 	Password        string
 	AccessToken     string
+	// TeamID, when set, bills against the team wallet (sent as X-Team-Id).
+	TeamID          string
 	AnonymousID     string
 	FingerprintJSON string
 	Prompt          string
@@ -48,6 +50,9 @@ type RunInput struct {
 	CreationMode string // MULTIMODAL_REFERENCE / FREE_CREATION / …
 	// QCParams merged into createRequest.params (after upload URL injection).
 	QCParams map[string]any
+	// QCImageKeys are the model's IMAGE param keys (from the image model schema).
+	// When set, uploaded reference images are injected into exactly these keys.
+	QCImageKeys []string
 	// AllowPaid permits non-free fee-preview (account points). Default false for qc_free*.
 	AllowPaid bool
 	// NodeInfoList when set, bypasses the hardcoded default-app mapping.
@@ -121,6 +126,7 @@ func loginClient(in RunInput) (*Client, error) {
 		client.HTTP = in.HTTP
 	}
 	client.ApplyIdentity(in.AnonymousID, in.FingerprintJSON)
+	client.SetTeamID(in.TeamID)
 
 	at := strings.TrimSpace(in.AccessToken)
 	// Fresh AT: use as-is (avoid FREQUENT_OPER from needless pwdLogin).

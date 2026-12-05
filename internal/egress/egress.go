@@ -189,6 +189,7 @@ func (m *Manager) NewClientForAccount(acc store.Account, baseURL string) (*Sessi
 	client := runninghub.NewClient(baseURL)
 	client.HTTP = httpClient
 	client.ApplyIdentity(acc.AnonymousID, acc.FingerprintJSON)
+	client.SetTeamID(acc.TeamID)
 	if node == nil {
 		reason := "no available egress"
 		switch m.GenerateMode() {
@@ -228,6 +229,7 @@ func (m *Manager) Rebind(acc store.Account, baseURL string, failed *store.Egress
 	client := runninghub.NewClient(baseURL)
 	client.HTTP = httpClient
 	client.ApplyIdentity(acc.AnonymousID, acc.FingerprintJSON)
+	client.SetTeamID(acc.TeamID)
 	return &Session{Client: client, Node: node}, nil
 }
 

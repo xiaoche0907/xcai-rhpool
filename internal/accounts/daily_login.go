@@ -189,8 +189,20 @@ func (c *DailyLoginClaimer) ClaimOne(acc store.Account, day string, force bool) 
 		at := strings.TrimSpace(acc.AccessToken)
 		relogged := false
 		ensureLogin := func() error {
+			// 扫码/接码号没有密码，只能靠 refresh token 续期（/uc/token/refresh）。
+			if rt := strings.TrimSpace(acc.RefreshToken); rt != "" {
+				if login, err := client.RefreshAccessToken(rt); err == nil {
+					if token, newRT := runninghub.ExtractTokens(login); token != "" {
+						client.SetAccessToken(token)
+						_ = c.store.UpdateAccountAuthTokens(acc.ID, token, newRT)
+						at = token
+						relogged = true
+						return nil
+					}
+				}
+			}
 			if strings.TrimSpace(acc.Email) == "" || strings.TrimSpace(acc.Password) == "" {
-				return fmt.Errorf("缺少邮箱或密码，无法重新登录")
+				return fmt.Errorf("缺少邮箱或密码，且 refresh token 不可用，无法重新登录")
 			}
 			login, err := client.PwdLogin(acc.Email, acc.Password)
 			if err != nil {

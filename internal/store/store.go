@@ -31,6 +31,9 @@ type Account struct {
 	ATExpiresAt       string `json:"at_expires_at,omitempty"` // RFC3339 from JWT exp; empty if unknown
 	APIKey            string `json:"api_key,omitempty"`
 	Identify          string `json:"identify,omitempty"`
+	// TeamID switches billing to the team wallet (sent as X-Team-Id).
+	// Empty = personal space.
+	TeamID            string `json:"team_id,omitempty"`
 	RHUserID          string `json:"rh_user_id,omitempty"`
 	RemainCoins       string `json:"remain_coins,omitempty"`  // 旧体系 RH 币
 	RemainPoints      string `json:"remain_points,omitempty"` // 新体系积分 (POINT)
@@ -230,6 +233,7 @@ CREATE INDEX IF NOT EXISTS idx_user_settings_user ON user_settings(user_id);
 		{"last_free_quota_at", "last_free_quota_at TEXT NOT NULL DEFAULT ''"},
 		{"nick_name", "nick_name TEXT NOT NULL DEFAULT ''"},
 		{"dispatch_paused", "dispatch_paused INTEGER NOT NULL DEFAULT 0"},
+		{"team_id", "team_id TEXT NOT NULL DEFAULT ''"},
 	} {
 		if err := s.addColumnIfMissing("accounts", col.name, col.ddl); err != nil {
 			return err
@@ -427,7 +431,7 @@ func (s *Store) addColumnIfMissing(table, name, ddl string) error {
 
 func now() string { return time.Now().UTC().Format(time.RFC3339) }
 
-const accountSelect = `SELECT id,user_id,email,password,access_token,refresh_token,at_expires_at,api_key,identify,rh_user_id,remain_coins,remain_points,free_image_remaining,free_image_total,free_video_remaining,free_video_total,last_free_quota_at,current_task_counts,api_type,billing_version,last_balance_at,last_login_coin_at,anonymous_id,device_id,fingerprint_json,nick_name,egress_id,max_concurrency,inflight,dispatch_paused,status,source,external_id,cooldown_until,last_submit_at,fail_count,last_error,lease_task_id,lease_until,created_at,updated_at FROM accounts`
+const accountSelect = `SELECT id,user_id,email,password,access_token,refresh_token,at_expires_at,api_key,identify,team_id,rh_user_id,remain_coins,remain_points,free_image_remaining,free_image_total,free_video_remaining,free_video_total,last_free_quota_at,current_task_counts,api_type,billing_version,last_balance_at,last_login_coin_at,anonymous_id,device_id,fingerprint_json,nick_name,egress_id,max_concurrency,inflight,dispatch_paused,status,source,external_id,cooldown_until,last_submit_at,fail_count,last_error,lease_task_id,lease_until,created_at,updated_at FROM accounts`
 
 const taskSelect = `SELECT id,user_id,status,prompt,image_path,webapp_id,template_id,duration,aspect_ratio,resolution,node_info_json,account_id,account_email,rh_task_id,rh_status,queue_index,queue_count,progress_text,file_url,preview_url,error_code,error,attempts,created_at,updated_at,finished_at FROM video_tasks`
 
@@ -1591,7 +1595,7 @@ func (s *Store) scanAccount(row rowScanner) (Account, error) {
 	var a Account
 	var paused int
 	err := row.Scan(
-		&a.ID, &a.UserID, &a.Email, &a.Password, &a.AccessToken, &a.RefreshToken, &a.ATExpiresAt, &a.APIKey, &a.Identify, &a.RHUserID,
+		&a.ID, &a.UserID, &a.Email, &a.Password, &a.AccessToken, &a.RefreshToken, &a.ATExpiresAt, &a.APIKey, &a.Identify, &a.TeamID, &a.RHUserID,
 		&a.RemainCoins, &a.RemainPoints,
 		&a.FreeImageRemaining, &a.FreeImageTotal, &a.FreeVideoRemaining, &a.FreeVideoTotal, &a.LastFreeQuotaAt,
 		&a.CurrentTaskCounts, &a.APIType, &a.BillingVersion, &a.LastBalanceAt, &a.LastLoginCoinAt,
@@ -1629,6 +1633,12 @@ func (s *Store) UpdateAccountFreeQuota(id int64, imageRem, imageTot, videoRem, v
 // SetAccountEgress binds account to an egress node (0 clears).
 func (s *Store) SetAccountEgress(accountID, egressID int64) error {
 	_, err := s.db.Exec(`UPDATE accounts SET egress_id=?, updated_at=? WHERE id=?`, egressID, now(), accountID)
+	return err
+}
+
+// UpdateAccountTeamID switches the account's billing space; empty = personal.
+func (s *Store) UpdateAccountTeamID(accountID int64, teamID string) error {
+	_, err := s.db.Exec(`UPDATE accounts SET team_id=?, updated_at=? WHERE id=?`, strings.TrimSpace(teamID), now(), accountID)
 	return err
 }
 

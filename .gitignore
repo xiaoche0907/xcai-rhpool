@@ -2,6 +2,8 @@
 .env
 .env.local
 .env.*.local
+.tmp_key
+*.tmp_key
 docker-compose.override.yml
 *.pem
 *.key
@@ -13,6 +15,7 @@ docker-compose.override.yml
 
 # runtime / local data
 data/
+logs/
 deploy_stage/
 docker_ctx/
 bin/
@@ -27,6 +30,11 @@ Dockerfile.local
 # frontend build & deps
 web/node_modules/
 web/dist/
+
+# 安装包构建产物
+cmd/setup/payload/*
+!cmd/setup/payload/README.txt
+dist/
 
 # captures / dumps / scratch
 参考/

@@ -112,6 +112,18 @@ export const api = {
   createAccount: (account) => request('/admin/accounts', { method: 'POST', body: account }),
   importAccounts: (accounts) =>
     request('/admin/accounts/import', { method: 'POST', body: { accounts, source: 'manual' } }),
+  startBrowserLogin: (mode = 'sms') =>
+    request('/admin/accounts/browser-login', { method: 'POST', body: { mode } }),
+  getBrowserLogin: (id) => request(`/admin/accounts/browser-login/${id}`),
+  cancelBrowserLogin: (id) =>
+    request(`/admin/accounts/browser-login/${id}/cancel`, { method: 'POST', body: {} }),
+  sendBrowserSMS: (id, phone) =>
+    request(`/admin/accounts/browser-login/${id}/sms`, { method: 'POST', body: { phone } }),
+  verifyBrowserSMS: (id, code) =>
+    request(`/admin/accounts/browser-login/${id}/sms/verify`, { method: 'POST', body: { code } }),
+  getBrowserQR: (id) => request(`/admin/accounts/browser-login/${id}/qrcode`),
+  refreshBrowserQR: (id) =>
+    request(`/admin/accounts/browser-login/${id}/qrcode/refresh`, { method: 'POST', body: {} }),
   pushAccounts: (body) => request('/api/accounts/push', { method: 'POST', body }),
   deleteAccount: (id) => request(`/admin/accounts/${id}`, { method: 'DELETE' }),
   refreshAccount: (id) => request(`/admin/accounts/${id}/refresh`, { method: 'POST' }),
@@ -138,6 +150,12 @@ export const api = {
       method: 'POST',
       body: { max_concurrency: Number(max_concurrency) || 1 },
     }),
+  setAccountTeam: (id, team_id) =>
+    request(`/admin/accounts/${id}/team`, {
+      method: 'POST',
+      body: { team_id: team_id || '' },
+    }),
+  fetchAccountTeams: (id) => request(`/admin/accounts/${id}/teams`),
   listAdminTasks: (opts = {}) => {
     const q = new URLSearchParams()
     if (opts.page != null) q.set('page', String(opts.page))

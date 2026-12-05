@@ -32,6 +32,10 @@ func (s *Server) handleImages(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == http.MethodPost && strings.TrimRight(r.URL.Path, "/") == "/v1/images/generations":
 		s.handleImageGenerations(w, r)
+	case r.Method == http.MethodPost && strings.TrimRight(r.URL.Path, "/") == "/v1/images/edits":
+		// OpenAI 的图生图端点：PS 插件带选区输入时走这里。
+		// 参数解析与 generations 完全一致（支持 multipart 的 image / image[]）。
+		s.handleImageGenerations(w, r)
 	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/images/"):
 		s.handleImageByID(w, r)
 	default:
@@ -46,27 +50,78 @@ func (s *Server) handleModels(w http.ResponseWriter, r *http.Request) {
 	}
 	path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/v1/models"), "/")
 	if path == "" {
+		// 默认只列快捷创作里的图像模型，且按「选择图片模型」那样每个家族一行。
+		// ?include=legacy 追加旧的免费模型；?flat=1 回到逐个变体的扁平列表。
+		q := r.URL.Query()
+		var list []openAIModel
+		if q.Get("flat") == "1" || q.Get("flat") == "true" {
+			list = append(list, s.catalogImageVariantEntries()...)
+		} else {
+			list = append(list, s.catalogImageModelEntries()...)
+		}
+		if v := q.Get("include"); v == "legacy" || v == "all" {
+			list = append(list, openAIModelCatalog()...)
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"object": "list",
-			"data":   openAIModelCatalog(),
+			"data":   list,
 		})
 		return
 	}
 	m, ok := findOpenAIModel(path)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, map[string]any{
-			"error": map[string]any{
-				"message": "model not found: " + path,
-				"type":    "invalid_request_error",
-				"code":    "model_not_found",
-			},
-		})
+	if ok {
+		writeJSON(w, http.StatusOK, m)
 		return
 	}
-	writeJSON(w, http.StatusOK, m)
+	if g, hit := s.findImageGroup(path); hit {
+		writeJSON(w, http.StatusOK, imageGroupDetail(g))
+		return
+	}
+	if im, hit := s.findImageModel(path); hit {
+		writeJSON(w, http.StatusOK, imageModelDetail(im))
+		return
+	}
+	writeJSON(w, http.StatusNotFound, map[string]any{
+		"error": map[string]any{
+			"message": "model not found: " + path,
+			"type":    "invalid_request_error",
+			"code":    "model_not_found",
+		},
+	})
 }
 
 func (s *Server) handleImageGenerations(w http.ResponseWriter, r *http.Request) {
+	// Quick-creation catalog models (all RH image models) carry their own schema
+	// and go through the generic QC submit path.
+	var buffered []byte
+	if !strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+		buffered, _ = io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(buffered))
+	}
+	if parsed, err := s.parseImageRequest(r); err == nil && strings.TrimSpace(parsed.Model) != "" {
+		hasRefs := len(parsed.URLs) > 0 || len(parsed.Files) > 0
+		if g, ok := s.findImageGroup(parsed.Model); ok {
+			if m, hit := g.Pick(hasRefs); hit {
+				s.handleQCImageGenerations(w, r, parsed, m)
+				return
+			}
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"error": map[string]any{
+					"message": fmt.Sprintf("模型 %s 没有%s变体，请改用对应的%s模型", g.ID, refWord(hasRefs), refWord(!hasRefs)),
+					"type":    "invalid_request_error",
+				},
+			})
+			return
+		}
+		if m, ok := s.findImageModel(parsed.Model); ok {
+			s.handleQCImageGenerations(w, r, parsed, m)
+			return
+		}
+	}
+	if buffered != nil {
+		r.Body = io.NopCloser(bytes.NewReader(buffered))
+	}
+
 	req, modelID, syncMode, err := s.buildFreeImageCreateRequest(r)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{
@@ -84,48 +139,7 @@ func (s *Server) handleImageGenerations(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, status, body)
 		return
 	}
-	if !syncMode {
-		writeJSON(w, status, map[string]any{
-			"id":         id,
-			"object":     "image.generation",
-			"created":    time.Now().Unix(),
-			"status":     body["status"],
-			"mode":       "async",
-			"model":      modelID,
-			"rh_task_id": body["rh_task_id"],
-			"message":    "async: poll GET /v1/images/" + id,
-		})
-		return
-	}
-	task, waitErr := s.waitTaskTerminal(r.Context(), id, syncTimeoutFrom(r))
-	if waitErr != nil {
-		writeJSON(w, http.StatusGatewayTimeout, map[string]any{
-			"id": id, "object": "image.generation", "mode": "sync", "model": modelID,
-			"status": task.Status, "error": waitErr.Error(), "url": task.FileURL,
-		})
-		return
-	}
-	if task.Status != "succeeded" {
-		code := http.StatusBadGateway
-		if task.Status == "cancelled" {
-			code = http.StatusConflict
-		}
-		writeJSON(w, code, map[string]any{
-			"id": id, "object": "image.generation", "mode": "sync", "model": modelID,
-			"status": task.Status, "error": firstNonEmpty(task.Error, task.ProgressText), "error_code": task.ErrorCode,
-		})
-		return
-	}
-	// OpenAI Images API shape (+ mode/model extensions).
-	writeJSON(w, http.StatusOK, map[string]any{
-		"created": time.Now().Unix(),
-		"data":    []map[string]any{{"url": task.FileURL}},
-		"id":      id,
-		"object":  "list",
-		"mode":    "sync",
-		"model":   modelID,
-		"status":  "succeeded",
-	})
+	s.writeImageResult(w, r, id, modelID, syncMode)
 }
 
 func (s *Server) handleImageByID(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,6756 @@
+[
+  {
+    "id": "seedream-v5.5-text-to-image",
+    "name": "seedream-v5.5-文生图",
+    "name_en": "seedream-v5.5/text-to-image",
+    "group": "Seedream 5.5",
+    "binding_id": "2120054956043145218",
+    "sku_id": "2134102100000100015",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "用于生成图片的提示词",
+        "required": true,
+        "default": "高端护肤品电商主图，纯白柔光展台，玻璃精华瓶，商业写实摄影，柔和侧逆光，干净无杂物。16:9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "2K",
+        "options": [
+          {
+            "value": "1K",
+            "label": "1K"
+          },
+          {
+            "value": "1.5K",
+            "label": "1.5K"
+          },
+          {
+            "value": "2K",
+            "label": "2K"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "png",
+        "options": [
+          {
+            "value": "png",
+            "label": "png"
+          },
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "watermark",
+        "type": "LIST",
+        "label": "添加水印",
+        "default": "false",
+        "options": [
+          {
+            "value": "false",
+            "label": "false"
+          },
+          {
+            "value": "true",
+            "label": "true"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "transparent",
+            "label": "transparent"
+          },
+          {
+            "value": "opaque",
+            "label": "opaque"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "optimizePromptMode",
+        "type": "LIST",
+        "label": "提示词优化模式",
+        "default": "standard",
+        "options": [
+          {
+            "value": "standard",
+            "label": "standard"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "safetyIdentifier",
+        "type": "STRING",
+        "label": "终端用户标识",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5.5-image-to-image",
+    "name": "seedream-v5.5-图生图",
+    "name_en": "seedream-v5.5/image-to-image",
+    "group": "Seedream 5.5",
+    "binding_id": "2120055615408705537",
+    "sku_id": "2134102100000100016",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "编辑或融合指令",
+        "required": true,
+        "default": "保持主体不变，把背景换成干净的浅灰摄影棚，柔和侧光，商业产品摄影。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 10,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "2K",
+        "options": [
+          {
+            "value": "1K",
+            "label": "1K"
+          },
+          {
+            "value": "1.5K",
+            "label": "1.5K"
+          },
+          {
+            "value": "2K",
+            "label": "2K"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "png",
+        "options": [
+          {
+            "value": "png",
+            "label": "png"
+          },
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "watermark",
+        "type": "LIST",
+        "label": "添加水印",
+        "default": "false",
+        "options": [
+          {
+            "value": "false",
+            "label": "false"
+          },
+          {
+            "value": "true",
+            "label": "true"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "transparent",
+            "label": "transparent"
+          },
+          {
+            "value": "opaque",
+            "label": "opaque"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "optimizePromptMode",
+        "type": "LIST",
+        "label": "提示词优化模式",
+        "default": "standard",
+        "options": [
+          {
+            "value": "standard",
+            "label": "standard"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "safetyIdentifier",
+        "type": "STRING",
+        "label": "终端用户标识",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "kling-v4-image",
+    "name": "Kling V4 图片生成",
+    "name_en": "kling-v4/image",
+    "binding_id": "2124691784931086338",
+    "sku_id": "2134110200000200036",
+    "supports_t2i": true,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "提示词",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "参考图",
+        "max_upload_count": 10,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "画面比例",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自适应"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "分辨率",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "n",
+        "type": "INT",
+        "label": "出图张数",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "出图模式",
+        "required": true,
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "标准出图"
+          },
+          {
+            "value": "auto",
+            "label": "组图系列"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "LIST",
+        "label": "组图张数",
+        "options": [
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "nsfwCheck",
+        "type": "BOOLEAN",
+        "label": "生成前内容审核",
+        "default": "false",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "kling-v4-long-image",
+    "name": "Kling V4 长图生成",
+    "name_en": "kling-v4/long-image",
+    "binding_id": "2124692001973735426",
+    "sku_id": "2134110200000200037",
+    "supports_t2i": true,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "提示词",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "skill",
+        "type": "LIST",
+        "label": "长图类型",
+        "required": true,
+        "default": "ecommerce",
+        "options": [
+          {
+            "value": "ecommerce",
+            "label": "电商详情"
+          },
+          {
+            "value": "webpage",
+            "label": "网页设计"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "商品图",
+        "max_upload_count": 3,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "imageWithRoles",
+        "type": "COMPLEX",
+        "label": "网页参考图",
+        "max_upload_size": 20,
+        "multiple_inputs": true
+      },
+      {
+        "key": "length",
+        "type": "LIST",
+        "label": "长图篇幅",
+        "required": true,
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "不指定"
+          },
+          {
+            "value": "short",
+            "label": "短篇"
+          },
+          {
+            "value": "medium",
+            "label": "中篇"
+          },
+          {
+            "value": "long",
+            "label": "长篇"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "输出宽度",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "nsfwCheck",
+        "type": "BOOLEAN",
+        "label": "生成前内容审核",
+        "default": "false",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-sunburst-text-to-image-official-stable-token",
+    "name": "全能图片G-2.5-Sunburst-文生图-官方稳定版-token",
+    "name_en": "gpt-image-2.5/sunburst/text-to-image-official-stable-token",
+    "group": "全能图片G-2.5-高质量-官方版",
+    "binding_id": "2097592071044075521",
+    "sku_id": "2133100000000800375",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图像生成提示词（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "输出图像宽高比",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "1:2",
+            "label": "1:2"
+          },
+          {
+            "value": "2:1",
+            "label": "2:1"
+          },
+          {
+            "value": "1:3",
+            "label": "1:3"
+          },
+          {
+            "value": "3:1",
+            "label": "3:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "9:21",
+            "label": "9:21"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "输出图像分辨率档位",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Auto"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          },
+          {
+            "value": "xhigh",
+            "label": "xhigh"
+          },
+          {
+            "value": "max",
+            "label": "max"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-sunburst-image-to-image-official-stable-token",
+    "name": "全能图片G-2.5-Sunburst-图生图-官方稳定版-token",
+    "name_en": "gpt-image-2.5/sunburst/image-to-image-official-stable-token",
+    "group": "全能图片G-2.5-高质量-官方版",
+    "binding_id": "2097592951306850305",
+    "sku_id": "2133100000000800376",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图片编辑指令（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "参考图片（1-16张）",
+        "required": true,
+        "max_upload_count": 16,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "maskUrl",
+        "type": "IMAGE",
+        "label": "maskUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 4
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "输出图像宽高比",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "1:2",
+            "label": "1:2"
+          },
+          {
+            "value": "2:1",
+            "label": "2:1"
+          },
+          {
+            "value": "1:3",
+            "label": "1:3"
+          },
+          {
+            "value": "3:1",
+            "label": "3:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "9:21",
+            "label": "9:21"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "输出图像分辨率档位",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Auto"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          },
+          {
+            "value": "xhigh",
+            "label": "xhigh"
+          },
+          {
+            "value": "max",
+            "label": "max"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-flare-text-to-image-official-stable-token",
+    "name": "全能图片G-2.5-Flare-文生图-官方稳定版-token",
+    "name_en": "gpt-image-2.5/flare/text-to-image-official-stable-token",
+    "group": "全能图片G-2.5-极速版-官方版",
+    "binding_id": "2097594279718424578",
+    "sku_id": "2133100000000800377",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图像生成提示词（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "输出图像宽高比",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "1:2",
+            "label": "1:2"
+          },
+          {
+            "value": "2:1",
+            "label": "2:1"
+          },
+          {
+            "value": "1:3",
+            "label": "1:3"
+          },
+          {
+            "value": "3:1",
+            "label": "3:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "9:21",
+            "label": "9:21"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "输出图像分辨率档位",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Auto"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          },
+          {
+            "value": "xhigh",
+            "label": "xhigh"
+          },
+          {
+            "value": "max",
+            "label": "max"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-flare-image-to-image-official-stable-token",
+    "name": "全能图片G-2.5-Flare-图生图-官方稳定版-token",
+    "name_en": "gpt-image-2.5/flare/image-to-image-official-stable-token",
+    "group": "全能图片G-2.5-极速版-官方版",
+    "binding_id": "2097594384156594178",
+    "sku_id": "2133100000000800378",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图片编辑指令（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "参考图片（1-16张）",
+        "required": true,
+        "max_upload_count": 16,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "maskUrl",
+        "type": "IMAGE",
+        "label": "maskUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 4
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "输出图像宽高比",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "1:2",
+            "label": "1:2"
+          },
+          {
+            "value": "2:1",
+            "label": "2:1"
+          },
+          {
+            "value": "1:3",
+            "label": "1:3"
+          },
+          {
+            "value": "3:1",
+            "label": "3:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "9:21",
+            "label": "9:21"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "输出图像分辨率档位",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Auto"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          },
+          {
+            "value": "xhigh",
+            "label": "xhigh"
+          },
+          {
+            "value": "max",
+            "label": "max"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-2.1-text-to-image-official-stable",
+    "name": "全能图片V2.1-文生图-官方稳定版",
+    "name_en": "nano-banana-2.1/text-to-image-official-stable",
+    "group": "全能图片V2.1-官方稳定版",
+    "binding_id": "2111016407234908162",
+    "sku_id": "2134101400000200001",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "一张 21:9 的电影级特写镜头。画面中心是一个复古的霓虹灯牌，上面用清晰的英文字体写着 \"全能图片 V2.1\"。灯牌背景是雨后的赛博朋克街道，地面有极度真实的积水倒影。五个不同风格的角色（如：戴墨镜的侦探、机械少女等）正围在灯牌旁讨论，光影呈现出细腻的变形镜头（Anamorphic）晕光效果，画质要求 4K 极精细。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "thinkingLevel",
+        "type": "LIST",
+        "label": "thinkingLevel",
+        "default": "medium",
+        "options": [
+          {
+            "value": "minimal",
+            "label": "minimal"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-2.1-image-to-image-official-stable",
+    "name": "全能图片V2.1-图生图-官方稳定版",
+    "name_en": "nano-banana-2.1/image-to-image-official-stable",
+    "group": "全能图片V2.1-官方稳定版",
+    "binding_id": "2111016845669699585",
+    "sku_id": "2134101400000200002",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 14,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "操作指令： 参考我上传的这张人物线稿图。必须百分之百忠实于原线稿的线条结构，不得有任何线条的增加或减少。 上色要求： 将其处理成一种复古的日式赛博朋克漫画风格。给头发上色为淡紫色，皮肤为自然的暖色调，衣服赋予银色金属涂层质感。 背景与光影： 背景是一个霓虹闪烁的雨后街道。让蓝绿色的霓虹灯光作为主光源，映射在人物身体的左侧，形成细腻的拉丝晕光。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "thinkingLevel",
+        "type": "LIST",
+        "label": "thinkingLevel",
+        "default": "medium",
+        "options": [
+          {
+            "value": "minimal",
+            "label": "minimal"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.6-sunburst-image-to-image-official-stable-token",
+    "name": "全能图片G-2.6-Sunburst-图生图-官方稳定版-token",
+    "name_en": "gpt-image-2.6/sunburst/image-to-image-official-stable-token",
+    "group": "全能图片G-2.6-高质量",
+    "binding_id": "2119678979312062465",
+    "sku_id": "2134110200000200008",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图片编辑指令（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "参考图片（1-16张）",
+        "required": true,
+        "max_upload_count": 16,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "maskUrl",
+        "type": "IMAGE",
+        "label": "maskUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 4
+      },
+      {
+        "key": "markupUrl",
+        "type": "IMAGE",
+        "label": "markupUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 25
+      },
+      {
+        "key": "size",
+        "type": "STRING",
+        "label": "size",
+        "default": "auto",
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "complexity",
+        "type": "LIST",
+        "label": "complexity",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameCount",
+        "type": "INT",
+        "label": "frameCount",
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameDurationMs",
+        "type": "INT",
+        "label": "frameDurationMs",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputCompression",
+        "type": "INT",
+        "label": "outputCompression",
+        "default": "100",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          },
+          {
+            "value": "gif",
+            "label": "GIF"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.6-sunburst-text-to-image-official-stable-token",
+    "name": "全能图片G-2.6-Sunburst-文生图-官方稳定版-token",
+    "name_en": "gpt-image-2.6/sunburst/text-to-image-official-stable-token",
+    "group": "全能图片G-2.6-高质量",
+    "binding_id": "2119679406258655233",
+    "sku_id": "2134110200000200007",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图像生成提示词（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "size",
+        "type": "STRING",
+        "label": "size",
+        "default": "auto",
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "生成质量",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "complexity",
+        "type": "LIST",
+        "label": "推理强度",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "moderation",
+        "type": "LIST",
+        "label": "内容审核级别",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "svgModel",
+        "type": "LIST",
+        "label": "生成SVG图片模型",
+        "default": "gpt-6-luna",
+        "options": [
+          {
+            "value": "gpt-6-astra",
+            "label": "gpt-6-astra"
+          },
+          {
+            "value": "gpt-6-luna",
+            "label": "gpt-6-luna"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameCount",
+        "type": "INT",
+        "label": "GIF 帧数",
+        "default": "9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "svgReasoningEffort",
+        "type": "LIST",
+        "label": "编写SVG时的推理强度",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中等"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最大"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameDurationMs",
+        "type": "INT",
+        "label": "GIF 单帧时长（毫秒）",
+        "default": "200",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputCompression",
+        "type": "INT",
+        "label": "图片压缩级别",
+        "default": "100",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          },
+          {
+            "value": "gif",
+            "label": "GIF"
+          },
+          {
+            "value": "svg",
+            "label": "SVG"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.6-flare-image-to-image-official-stable-token",
+    "name": "全能图片G-2.6-Flare-图生图-官方稳定版-token",
+    "name_en": "gpt-image-2.6/flare/image-to-image-official-stable-token",
+    "group": "全能图片G-2.6-极速版",
+    "binding_id": "2119677759449075713",
+    "sku_id": "2134110200000200010",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图片编辑指令（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "参考图片（1-16张）",
+        "required": true,
+        "max_upload_count": 16,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "maskUrl",
+        "type": "IMAGE",
+        "label": "maskUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 4
+      },
+      {
+        "key": "markupUrl",
+        "type": "IMAGE",
+        "label": "markupUrl",
+        "max_upload_count": 1,
+        "max_upload_size": 25
+      },
+      {
+        "key": "size",
+        "type": "STRING",
+        "label": "size",
+        "default": "auto",
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "complexity",
+        "type": "LIST",
+        "label": "complexity",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameCount",
+        "type": "INT",
+        "label": "frameCount",
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameDurationMs",
+        "type": "INT",
+        "label": "frameDurationMs",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputCompression",
+        "type": "INT",
+        "label": "outputCompression",
+        "default": "100",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          },
+          {
+            "value": "gif",
+            "label": "GIF"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.6-flare-text-to-image-official-stable-token",
+    "name": "全能图片G-2.6-Flare-文生图-官方稳定版-token",
+    "name_en": "gpt-image-2.6/flare/text-to-image-official-stable-token",
+    "group": "全能图片G-2.6-极速版",
+    "binding_id": "2119678567607570434",
+    "sku_id": "2134110200000200009",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "图像生成提示词（2-32000字符）",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "size",
+        "type": "STRING",
+        "label": "size",
+        "default": "auto",
+        "max_upload_size": 20
+      },
+      {
+        "key": "background",
+        "type": "LIST",
+        "label": "输出背景模式",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "transparent",
+            "label": "透明"
+          },
+          {
+            "value": "opaque",
+            "label": "不透明"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "生成质量",
+        "default": "high",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "complexity",
+        "type": "LIST",
+        "label": "推理强度",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "moderation",
+        "type": "LIST",
+        "label": "内容审核等级",
+        "required": true,
+        "default": "low",
+        "options": [
+          {
+            "value": "auto",
+            "label": "自动"
+          },
+          {
+            "value": "low",
+            "label": "低"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "svgModel",
+        "type": "LIST",
+        "label": "生成SVG图片模型",
+        "default": "gpt-6-luna",
+        "options": [
+          {
+            "value": "gpt-6-astra",
+            "label": "gpt-6-astra"
+          },
+          {
+            "value": "gpt-6-luna",
+            "label": "gpt-6-luna"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameCount",
+        "type": "INT",
+        "label": "GIF 帧数",
+        "default": "9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "svgReasoningEffort",
+        "type": "LIST",
+        "label": "编写SVG时的推理强度",
+        "options": [
+          {
+            "value": "low",
+            "label": "低"
+          },
+          {
+            "value": "medium",
+            "label": "中等"
+          },
+          {
+            "value": "high",
+            "label": "高"
+          },
+          {
+            "value": "xhigh",
+            "label": "极高"
+          },
+          {
+            "value": "max",
+            "label": "最大"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "frameDurationMs",
+        "type": "INT",
+        "label": "GIF 单帧时长（毫秒）",
+        "default": "200",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputCompression",
+        "type": "INT",
+        "label": "图片压缩级别",
+        "default": "100",
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "输出图片格式",
+        "default": "png",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "JPEG"
+          },
+          {
+            "value": "png",
+            "label": "PNG"
+          },
+          {
+            "value": "webp",
+            "label": "WEBP"
+          },
+          {
+            "value": "gif",
+            "label": "GIF"
+          },
+          {
+            "value": "svg",
+            "label": "SVG"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-flash-image-to-image",
+    "name": "seedream-v5-flash-图生图",
+    "name_en": "seedream-v5-flash/image-to-image",
+    "group": "Seedream 5.0 Flash",
+    "binding_id": "2103100857146019842",
+    "sku_id": "2133100000000800390",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "编辑或融合指令",
+        "required": true,
+        "default": "保持主体不变，把背景换成干净的浅灰摄影棚，柔和侧光，商业产品摄影。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 10,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "1.5k",
+            "label": "1.5k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-flash-text-to-image",
+    "name": "seedream-v5-flash-文生图",
+    "name_en": "seedream-v5-flash/text-to-image",
+    "group": "Seedream 5.0 Flash",
+    "binding_id": "2103100975790297089",
+    "sku_id": "2133100000000800389",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "用于生成图片的提示词",
+        "required": true,
+        "default": "高端护肤品电商主图，纯白柔光展台，玻璃精华瓶，商业写实摄影，柔和侧逆光，干净无杂物。16:9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "1.5k",
+            "label": "1.5k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-2.1-image-to-image-economy",
+    "name": "全能图片V2.1-图生图-经济版",
+    "name_en": "nano-banana-2.1/image-to-image/economy",
+    "group": "全能图片V2.1",
+    "binding_id": "2108090476212129794",
+    "sku_id": "2134100800000100002",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 14,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "操作指令： 参考我上传的这张人物线稿图。必须百分之百忠实于原线稿的线条结构，不得有任何线条的增加或减少。 上色要求： 将其处理成一种复古的日式赛博朋克漫画风格。给头发上色为淡紫色，皮肤为自然的暖色调，衣服赋予银色金属涂层质感。 背景与光影： 背景是一个霓虹闪烁的雨后街道。让蓝绿色的霓虹灯光作为主光源，映射在人物身体的左侧，形成细腻的拉丝晕光。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-2.1-text-to-image-economy",
+    "name": "全能图片V2.1-文生图-经济版",
+    "name_en": "nano-banana-2.1/text-to-image/economy",
+    "group": "全能图片V2.1",
+    "binding_id": "2108090560484085762",
+    "sku_id": "2134100800000100001",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "一张 21:9 的电影级特写镜头。画面中心是一个复古的霓虹灯牌，上面用清晰的英文字体写着 \"全能图片 V2.1\"。灯牌背景是雨后的赛博朋克街道，地面有极度真实的积水倒影。五个不同风格的角色（如：戴墨镜的侦探、机械少女等）正围在灯牌旁讨论，光影呈现出细腻的变形镜头（Anamorphic）晕光效果，画质要求 4K 极精细。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-sunburst-image-to-image-channel-low-price",
+    "name": "全能图片G-2.5-Sunburst-图生图-低价渠道版",
+    "name_en": "gpt-image-2.5/sunburst/image-to-image-channel-low-price",
+    "group": "全能图片G-2.5-高质量-低价版",
+    "binding_id": "2097876959114694658",
+    "sku_id": "2133100000000800384",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 10,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-sunburst-text-to-image-channel-low-price",
+    "name": "全能图片G-2.5-Sunburst-文生图-低价渠道版",
+    "name_en": "gpt-image-2.5/sunburst/text-to-image-channel-low-price",
+    "group": "全能图片G-2.5-高质量-低价版",
+    "binding_id": "2097877041067200514",
+    "sku_id": "2133100000000800383",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-flare-image-to-image-channel-low-price",
+    "name": "全能图片G-2.5-Flare-图生图-低价渠道版",
+    "name_en": "gpt-image-2.5/flare/image-to-image-channel-low-price",
+    "group": "全能图片G-2.5-极速版-低价版",
+    "binding_id": "2097878797322948609",
+    "sku_id": "2133100000000800382",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 50,
+        "multiple_inputs": true
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.5-flare-text-to-image-channel-low-price",
+    "name": "全能图片G-2.5-Flare-文生图-低价渠道版",
+    "name_en": "gpt-image-2.5/flare/text-to-image-channel-low-price",
+    "group": "全能图片G-2.5-极速版-低价版",
+    "binding_id": "2097878922506145793",
+    "sku_id": "2133100000000800381",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2-text-to-image-official-stable",
+    "name": "全能图片G-2-文生图-官方稳定版",
+    "name_en": "gpt-image-2/text-to-image-official-stable",
+    "group": "全能图片G-2.0-官方版",
+    "binding_id": "2046586338670891013",
+    "sku_id": "2046514150500524034",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "required": true,
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "required": true,
+        "default": "medium",
+        "options": [
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2-image-to-image-official-stable",
+    "name": "全能图片G-2-图生图-官方稳定版",
+    "name_en": "gpt-image-2/image-to-image-official-stable",
+    "group": "全能图片G-2.0-官方版",
+    "binding_id": "2046586338670891014",
+    "sku_id": "2046514150500524035",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "16",
+        "max_upload_count": 16,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "16:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "quality",
+        "type": "LIST",
+        "label": "quality",
+        "required": true,
+        "default": "medium",
+        "options": [
+          {
+            "value": "low",
+            "label": "low"
+          },
+          {
+            "value": "medium",
+            "label": "medium"
+          },
+          {
+            "value": "high",
+            "label": "high"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.0-text-to-image-channel-low-price",
+    "name": "全能图片G-2.0-文生图-低价渠道版",
+    "name_en": "gpt-image-2.0/text-to-image-channel-low-price",
+    "group": "全能图片G-2.0-低价版",
+    "binding_id": "2046581921695485954",
+    "sku_id": "2046514150500524033",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "生成一张充满未来感的咖啡馆宣传海报。画面中央是一个发光的霓虹灯招牌，上面清晰且准确地拼写着英文单词 \"CyberBrew\"。背景是带有极简主义和现代高级感的城市街道，光影具有强烈的 Stripe UI 风格。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "gpt-image-2.0-edit-channel-low-price",
+    "name": "全能图片G-2.0-图生图-低价渠道版",
+    "name_en": "gpt-image-2.0/edit-channel-low-price",
+    "group": "全能图片G-2.0-低价版",
+    "binding_id": "2046586338670891009",
+    "sku_id": "2046503667076751361",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "在马克杯的正中央，添加一个精致的几何风格狐狸 Logo，Logo 下方清晰地印着文字 \"Wild Fox\"。请保持原图的光影结构和陶瓷质感完全不变。 然后生成一张产品介绍说明书，比例为21：9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-pro-image-to-image",
+    "name": "seedream-v5-pro-图生图",
+    "name_en": "seedream-v5-pro/image-to-image",
+    "group": "Seedream 5.0 Pro",
+    "binding_id": "2074451259320205314",
+    "sku_id": "2133000000000504074",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "横版复古馆藏风美妆宣传海报，藏青深蓝色哑光底，金色细线条分割拼贴版式，画面中心放置透明滴管 5% 烟酰胺亮肤精华瓶，搭配泛黄复古手稿、香氛线稿、茉莉花卉素描、复古静物老照片做拼贴装饰，烫金字体排版，主标题大字「焕亮透亮・烟酰胺精华」，底部留白标注产品核心功效，复古做旧纸张撕边纹理，轻奢高级美术馆展览质感，柔和暖调光影，8K 商业平面广告，层次丰富精致",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "STRING",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "STRING",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-pro-text-to-image",
+    "name": "seedream-v5-pro-文生图",
+    "name_en": "seedream-v5-pro/text-to-image",
+    "group": "Seedream 5.0 Pro",
+    "binding_id": "2074451492317986818",
+    "sku_id": "2133000000000504073",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "高端护肤品电商主图，纯白柔光展台，玻璃精华瓶，商业写实摄影，柔和侧逆光，干净无杂物。16:9",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "STRING",
+        "label": "width",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "STRING",
+        "label": "height",
+        "default": "1024",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "default": "2k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v4.7-image-to-image",
+    "name": "seedream-v4.7-图生图",
+    "name_en": "seedream-v4.7/image-to-image",
+    "group": "Seedream V4.7",
+    "binding_id": "2102298040651091970",
+    "sku_id": "2133100000000800386",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "[动作：更换服装] 针对 [对象：参考图中的女性模特]，将其服装替换为 [目标特征：一件带有精致金色刺绣的高级祖母绿丝绸晚礼服]。[约束：保持主体身份、面部特征、皮肤纹理以及原有的柔和摄影棚光影布局完全一致]。确保布料的垂坠感和光泽度达到照片级写实，边缘细腻。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v4.7-text-to-image",
+    "name": "seedream-v4.7-文生图",
+    "name_en": "seedream-v4.7/text-to-image",
+    "group": "Seedream V4.7",
+    "binding_id": "2102298301075427330",
+    "sku_id": "2133100000000800385",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "一组主题为“禅之和谐”的专业 2x2 网格海报系列。 画格 1： 传统日式茶室的极简远景，带有柔和的晨光。 画格 2： 带有细腻竹纹的抹茶刷的微距特写。 画格 3： 陶瓷花瓶中单枝樱花的穿插中景。 画格 4： 陶瓷茶杯中冒出蒸汽的俯视镜头。 设计要求： 所有画格必须共享统一的柔和大地色调和电影级光影。在网格上方中心位置保留一条干净的水平留白区域，作为标题占位符。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-lite-image-to-image-official-stable",
+    "name": "全能图片V2-lite-图生图-官方稳定版",
+    "name_en": "nano-banana2-gemini31flash-lite/image-to-image-official-stable",
+    "group": "全能图片V2-lite-官方版",
+    "binding_id": "2072264307594526721",
+    "sku_id": "2133000000000504060",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "https://www.runninghub.cn/view?filename=a26ad402794d81e5de31c64e296d10831be7691858a4a45270ac98c26fe53400.png\u0026type=input\u0026subfolder=\u0026Rh-Comfy-Auth=<REDACTED>\u0026Rh-Identify=<REDACTED>\u0026rand=0.7629509252542661",
+        "max_upload_count": 4,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "将背景替换为阳光海滩，保持主体不变。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-lite-text-to-image-official-stable",
+    "name": "全能图片V2-lite-文生图-官方稳定版",
+    "name_en": "nano-banana2-gemini31flash-lite/text-to-image-official-stable",
+    "group": "全能图片V2-lite-官方版",
+    "binding_id": "2072264503015538690",
+    "sku_id": "2133000000000504059",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "黄昏时分的山峦风景，柔和金色光线，画面宁静优美。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-lite-text-to-image-channel-low-price",
+    "name": "全能图片V2-lite-文生图-低价渠道版",
+    "name_en": "nano-banana2-gemini31flash-lite/text-to-image-channel-low-price",
+    "group": "全能图片V2-lite-低价版",
+    "binding_id": "2072263712926105602",
+    "sku_id": "2072152391396130818",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "一级方程式赛车正在摩纳哥赛道高速行驶。镜头采用官方赛事转播风格，无人机俯拍、车载镜头、长焦跟拍相结合。赛车高速过弯，轮胎与地面摩擦产生火花。观众席人群欢呼，现场气氛紧张刺激。镜头快速切换，具有真实电视直播效果。阳光照射在赛车车身上产生金属反射。赛道周围是海岸线和豪华游艇。引擎轰鸣声仿佛穿透画面，空气因高速运动产生轻微扭曲。整体节奏极快，强调速度、竞技和极限操控。真实空气动力学细节，轮胎磨损痕迹清晰可见。电影级运动摄影，高动态范围画面，超高清4K，真实F1赛事直播质感。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-lite-image-to-image-channel-low-price",
+    "name": "全能图片V2-lite-图生图-低价渠道版",
+    "name_en": "nano-banana2-gemini31flash-lite/image-to-image-channel-low-price",
+    "group": "全能图片V2-lite-低价版",
+    "binding_id": "2072264000399507457",
+    "sku_id": "2072152437223096321",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "https://www.runninghub.cn/view?filename=61809537148b715e18e027f3a68d286aa010dd048f5a482d93d9bd9581575d18.jpg\u0026type=input\u0026subfolder=\u0026Rh-Comfy-Auth=<REDACTED>\u0026Rh-Identify=<REDACTED>\u0026rand=0.5982331597336877",
+        "max_upload_count": 10,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "请基于我上传的原始图片进行图生图创作，保留人物的真实身份特征、五官比例、脸型基础、发型轮廓和整体气质，不要改变人物身份。将画面转化为电影感雨夜都市街头风格：人物穿着黑色长风衣和白色衬衫，站在东京雨后的街道中央，湿润地面反射霓虹灯光，远处有模糊车辆和行人经过。保持人物面部清晰自然，皮肤质感真实，表情平静、有故事感，眼神看向远方。背景采用浅景深虚化，增强空间层次。整体色调偏青蓝、紫色和霓虹光，光线柔和但有电影级对比度。画面需要真实摄影质感，35mm镜头，4K超高清，高级电影调色，细节丰富，氛围安静、克制、都市感强。不要动漫化，不要过度美颜，不要改变脸部结构，不要生成多余人物，不要让手部和五官变形。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "xai-rhart-imagine-image-quality-text-to-image-official-stable",
+    "name": "全能图片X-高质量文生图-官方稳定版",
+    "name_en": "xai/rhart-imagine-image-quality/text-to-image-official-stable",
+    "group": "全能图片X -Pro-官方版",
+    "binding_id": "2056301302629285890",
+    "sku_id": "2054086928526929955",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": " 角色： 画仙，绝美空灵，眼波灵动，红唇轻启，气质高贵神秘。手持耀目玉笔，旁边有梦马。顶级国风动漫奇幻CG，电影级东方幻想大片质感，画面整体色彩丰富，超现实主义视觉体验。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "numImages",
+        "type": "LIST",
+        "label": "numImages",
+        "required": true,
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          },
+          {
+            "value": "webp",
+            "label": "webp"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "xai-rhart-imagine-image-quality-edit-official-stable",
+    "name": "全能图片X-高质量图片编辑-官方稳定版",
+    "name_en": "xai/rhart-imagine-image-quality/edit-official-stable",
+    "group": "全能图片X -Pro-官方版",
+    "binding_id": "2056302668877676546",
+    "sku_id": "2054086928526929954",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "主角为年轻女性。使用参考图中的精确面部，保留身份特征和自然皮肤纹理。构图排列如滚动的记忆时间轴，捕捉于重叠的电影画幅和底片中。每一帧展现不同的情感微瞬间：行走时大笑、望向窗外、对镜整理头发、手持咖啡以及温柔的抓拍微笑。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrl",
+        "type": "IMAGE",
+        "label": "imageUrl",
+        "required": true,
+        "default": "https://www.runninghub.cn/view?filename=b6c99ef689ab9e1bf57af7ba56b4f51c73431d6230192db28de7d843ad7219c9.png\u0026type=input\u0026subfolder=\u0026Rh-Comfy-Auth=<REDACTED>\u0026Rh-Identify=<REDACTED>\u0026rand=0.6937836129730577",
+        "max_upload_count": 1,
+        "max_upload_size": 10
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "numImages",
+        "type": "LIST",
+        "label": "numImages",
+        "required": true,
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          },
+          {
+            "value": "webp",
+            "label": "webp"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "xai-grok-imagine-image-text-to-image-official-stable",
+    "name": "全能图片X-文生图片-官方稳定版",
+    "name_en": "xai/grok-imagine-image/text-to-image-official-stable",
+    "group": "全能图片X-官方版",
+    "binding_id": "2046586338670891015",
+    "sku_id": "2046514150500524053",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "1:1",
+        "options": [
+          {
+            "value": "2:1",
+            "label": "2:1"
+          },
+          {
+            "value": "20:9",
+            "label": "20:9"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "9:20",
+            "label": "9:20"
+          },
+          {
+            "value": "1:2",
+            "label": "1:2"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "outputFormat",
+        "type": "LIST",
+        "label": "outputFormat",
+        "required": true,
+        "default": "jpeg",
+        "options": [
+          {
+            "value": "jpeg",
+            "label": "jpeg"
+          },
+          {
+            "value": "png",
+            "label": "png"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "xai-grok-imagine-image-edit-official-stable",
+    "name": "全能图片X-图片编辑-官方稳定版",
+    "name_en": "xai/grok-imagine-image/edit-official-stable",
+    "group": "全能图片X-官方版",
+    "binding_id": "2046586338670891016",
+    "sku_id": "2046514150500524052",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "把图中女孩的衣服换成夏季的连衣裙",
+        "max_upload_size": 20
+      },
+      {
+        "key": "image",
+        "type": "IMAGE",
+        "label": "image",
+        "required": true,
+        "default": "https://www.runninghub.cn/view?filename=271289577e804e21baf6d8a6fa4cc1dd42016d76aad736d152841b8fbe0cc6e1.png\u0026type=input\u0026subfolder=\u0026Rh-Comfy-Auth=<REDACTED>\u0026Rh-Identify=<REDACTED>\u0026rand=0.36534524330973017",
+        "max_upload_count": 1,
+        "max_upload_size": 10
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-pro-text-to-image-official-stable",
+    "name": "全能图片PRO-文生图-官方稳定版",
+    "name_en": "nano-banana-pro/text-to-image-official-stable",
+    "group": "全能图片Pro-官方版",
+    "binding_id": "2044240918149881857",
+    "sku_id": "2004544597055029250",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "3:4",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-pro-edit-official-stable",
+    "name": "全能图片PRO-图生图-官方稳定版",
+    "name_en": "nano-banana-pro/edit-official-stable",
+    "group": "全能图片Pro-官方版",
+    "binding_id": "2044241377988206594",
+    "sku_id": "2004544343584849921",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "3:4",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-pro-text-to-image-channel-low-price",
+    "name": "全能图片PRO-文生图-低价渠道版",
+    "name_en": "nano-banana-pro/text-to-image-channel-low-price",
+    "group": "全能图片Pro-低价版",
+    "binding_id": "2044235717485551618",
+    "sku_id": "2004543847939751938",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana-pro-edit-channel-low-price",
+    "name": "全能图片PRO-图生图-低价渠道版",
+    "name_en": "nano-banana-pro/edit-channel-low-price",
+    "group": "全能图片Pro-低价版",
+    "binding_id": "2044240668513296385",
+    "sku_id": "2004543527918551041",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "3:4",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-text-to-image-official-stable",
+    "name": "全能图片V2-文生图-官方稳定版",
+    "name_en": "nano-banana2-gemini31flash/text-to-image-official-stable",
+    "group": "全能图片2.0-官方版",
+    "binding_id": "2043958898261831682",
+    "sku_id": "2027658953443524610",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "21:9",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-image-to-image-official-stable",
+    "name": "全能图片V2-图生图-官方稳定版",
+    "name_en": "nano-banana2-gemini31flash/image-to-image-official-stable",
+    "group": "全能图片2.0-官方版",
+    "binding_id": "2043957479815327745",
+    "sku_id": "2027661818379649025",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 14,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-text-to-image-channel-low-price",
+    "name": "全能图片V2-文生图-低价渠道版",
+    "name_en": "nano-banana2-gemini31flash/text-to-image-channel-low-price",
+    "group": "全能图片2.0-低价版",
+    "binding_id": "2043954826653806594",
+    "sku_id": "2027192837726294017",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "nano-banana2-gemini31flash-image-to-image-channel-low-price",
+    "name": "全能图片V2-图生图-低价渠道版",
+    "name_en": "nano-banana2-gemini31flash/image-to-image-channel-low-price",
+    "group": "全能图片2.0-低价版",
+    "binding_id": "2043951705349238786",
+    "sku_id": "2027196343409463297",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "max_upload_count": 10,
+        "max_upload_size": 30,
+        "multiple_inputs": true
+      },
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "aspectRatio",
+        "type": "LIST",
+        "label": "aspectRatio",
+        "default": "9:16",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "1:1"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9"
+          },
+          {
+            "value": "9:16",
+            "label": "9:16"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2"
+          },
+          {
+            "value": "2:3",
+            "label": "2:3"
+          },
+          {
+            "value": "5:4",
+            "label": "5:4"
+          },
+          {
+            "value": "4:5",
+            "label": "4:5"
+          },
+          {
+            "value": "21:9",
+            "label": "21:9"
+          },
+          {
+            "value": "1:4",
+            "label": "1:4"
+          },
+          {
+            "value": "4:1",
+            "label": "4:1"
+          },
+          {
+            "value": "1:8",
+            "label": "1:8"
+          },
+          {
+            "value": "8:1",
+            "label": "8:1"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "required": true,
+        "default": "1k",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "bytedance-jimeng-4.6-image-to-image",
+    "name": "即梦图片 4.6 图生图",
+    "name_en": "bytedance/jimeng-4.6/image-to-image",
+    "group": "Seedream 4.6",
+    "binding_id": "2061633857322795010",
+    "sku_id": "2055229427329323016",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "写实摄影，细节拉满。模特身穿轻奢晚礼服，剪裁精致、装饰精巧。立于古典宫殿大理石楼梯之上，侧身转头回眸，神态温婉动人。宫殿恢弘大气，暖调灯光错落，水晶灯饰流光溢彩，氛围感十足，人像线条优美，电影质感。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "https://www.runninghub.cn/view?filename=d505c90c7f9bf50d7c000bb23b451d686fe3d046dbd47959941ceda9c5af05ab.png\u0026type=input\u0026subfolder=\u0026Rh-Comfy-Auth=<REDACTED>\u0026Rh-Identify=<REDACTED>\u0026rand=0.08658842641241848",
+        "max_upload_count": 14,
+        "max_upload_size": 15,
+        "multiple_inputs": true
+      },
+      {
+        "key": "width",
+        "type": "STRING",
+        "label": "width",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "STRING",
+        "label": "height",
+        "max_upload_size": 20
+      },
+      {
+        "key": "scale",
+        "type": "LIST",
+        "label": "scale",
+        "default": "50",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "7",
+            "label": "7"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          },
+          {
+            "value": "9",
+            "label": "9"
+          },
+          {
+            "value": "10",
+            "label": "10"
+          },
+          {
+            "value": "11",
+            "label": "11"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          },
+          {
+            "value": "13",
+            "label": "13"
+          },
+          {
+            "value": "14",
+            "label": "14"
+          },
+          {
+            "value": "15",
+            "label": "15"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          },
+          {
+            "value": "17",
+            "label": "17"
+          },
+          {
+            "value": "18",
+            "label": "18"
+          },
+          {
+            "value": "19",
+            "label": "19"
+          },
+          {
+            "value": "20",
+            "label": "20"
+          },
+          {
+            "value": "21",
+            "label": "21"
+          },
+          {
+            "value": "22",
+            "label": "22"
+          },
+          {
+            "value": "23",
+            "label": "23"
+          },
+          {
+            "value": "24",
+            "label": "24"
+          },
+          {
+            "value": "25",
+            "label": "25"
+          },
+          {
+            "value": "26",
+            "label": "26"
+          },
+          {
+            "value": "27",
+            "label": "27"
+          },
+          {
+            "value": "28",
+            "label": "28"
+          },
+          {
+            "value": "29",
+            "label": "29"
+          },
+          {
+            "value": "30",
+            "label": "30"
+          },
+          {
+            "value": "31",
+            "label": "31"
+          },
+          {
+            "value": "32",
+            "label": "32"
+          },
+          {
+            "value": "33",
+            "label": "33"
+          },
+          {
+            "value": "34",
+            "label": "34"
+          },
+          {
+            "value": "35",
+            "label": "35"
+          },
+          {
+            "value": "36",
+            "label": "36"
+          },
+          {
+            "value": "37",
+            "label": "37"
+          },
+          {
+            "value": "38",
+            "label": "38"
+          },
+          {
+            "value": "39",
+            "label": "39"
+          },
+          {
+            "value": "40",
+            "label": "40"
+          },
+          {
+            "value": "41",
+            "label": "41"
+          },
+          {
+            "value": "42",
+            "label": "42"
+          },
+          {
+            "value": "43",
+            "label": "43"
+          },
+          {
+            "value": "44",
+            "label": "44"
+          },
+          {
+            "value": "45",
+            "label": "45"
+          },
+          {
+            "value": "46",
+            "label": "46"
+          },
+          {
+            "value": "47",
+            "label": "47"
+          },
+          {
+            "value": "48",
+            "label": "48"
+          },
+          {
+            "value": "49",
+            "label": "49"
+          },
+          {
+            "value": "50",
+            "label": "50"
+          },
+          {
+            "value": "51",
+            "label": "51"
+          },
+          {
+            "value": "52",
+            "label": "52"
+          },
+          {
+            "value": "53",
+            "label": "53"
+          },
+          {
+            "value": "54",
+            "label": "54"
+          },
+          {
+            "value": "55",
+            "label": "55"
+          },
+          {
+            "value": "56",
+            "label": "56"
+          },
+          {
+            "value": "57",
+            "label": "57"
+          },
+          {
+            "value": "58",
+            "label": "58"
+          },
+          {
+            "value": "59",
+            "label": "59"
+          },
+          {
+            "value": "60",
+            "label": "60"
+          },
+          {
+            "value": "61",
+            "label": "61"
+          },
+          {
+            "value": "62",
+            "label": "62"
+          },
+          {
+            "value": "63",
+            "label": "63"
+          },
+          {
+            "value": "64",
+            "label": "64"
+          },
+          {
+            "value": "65",
+            "label": "65"
+          },
+          {
+            "value": "66",
+            "label": "66"
+          },
+          {
+            "value": "67",
+            "label": "67"
+          },
+          {
+            "value": "68",
+            "label": "68"
+          },
+          {
+            "value": "69",
+            "label": "69"
+          },
+          {
+            "value": "70",
+            "label": "70"
+          },
+          {
+            "value": "71",
+            "label": "71"
+          },
+          {
+            "value": "72",
+            "label": "72"
+          },
+          {
+            "value": "73",
+            "label": "73"
+          },
+          {
+            "value": "74",
+            "label": "74"
+          },
+          {
+            "value": "75",
+            "label": "75"
+          },
+          {
+            "value": "76",
+            "label": "76"
+          },
+          {
+            "value": "77",
+            "label": "77"
+          },
+          {
+            "value": "78",
+            "label": "78"
+          },
+          {
+            "value": "79",
+            "label": "79"
+          },
+          {
+            "value": "80",
+            "label": "80"
+          },
+          {
+            "value": "81",
+            "label": "81"
+          },
+          {
+            "value": "82",
+            "label": "82"
+          },
+          {
+            "value": "83",
+            "label": "83"
+          },
+          {
+            "value": "84",
+            "label": "84"
+          },
+          {
+            "value": "85",
+            "label": "85"
+          },
+          {
+            "value": "86",
+            "label": "86"
+          },
+          {
+            "value": "87",
+            "label": "87"
+          },
+          {
+            "value": "88",
+            "label": "88"
+          },
+          {
+            "value": "89",
+            "label": "89"
+          },
+          {
+            "value": "90",
+            "label": "90"
+          },
+          {
+            "value": "91",
+            "label": "91"
+          },
+          {
+            "value": "92",
+            "label": "92"
+          },
+          {
+            "value": "93",
+            "label": "93"
+          },
+          {
+            "value": "94",
+            "label": "94"
+          },
+          {
+            "value": "95",
+            "label": "95"
+          },
+          {
+            "value": "96",
+            "label": "96"
+          },
+          {
+            "value": "97",
+            "label": "97"
+          },
+          {
+            "value": "98",
+            "label": "98"
+          },
+          {
+            "value": "99",
+            "label": "99"
+          },
+          {
+            "value": "100",
+            "label": "100"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "forceSingle",
+        "type": "LIST",
+        "label": "forceSingle",
+        "default": "false",
+        "options": [
+          {
+            "value": "true",
+            "label": "是（支持真人模式）"
+          },
+          {
+            "value": "false",
+            "label": "否"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "minRatio",
+        "type": "STRING",
+        "label": "minRatio",
+        "default": "0.333333",
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxRatio",
+        "type": "STRING",
+        "label": "maxRatio",
+        "default": "3",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "bytedance-jimeng-4.6-text-to-image",
+    "name": "即梦图片 4.6 文生图",
+    "name_en": "bytedance/jimeng-4.6/text-to-image",
+    "group": "Seedream 4.6",
+    "binding_id": "2061635352055300098",
+    "sku_id": "2055229427329323015",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "default": "专业日系动漫插画风格，完整全身人像。塑造一位颜值出众的二次元少女，五官刻画精致立体，眼瞳通透莹亮，眼神灵动有神，睫毛纤长分明，脸型线条柔和自然。发型层次丰富，发丝轻盈飘逸，每一缕头发都刻画细腻，光泽感自然。身着设计精巧的特色服饰，布料纹理、蕾丝、蝴蝶结等装饰纹路清晰可见，穿搭风格清新雅致。人物姿态舒展优雅，肢体比例标准自然，动作灵动柔美。背景搭配梦幻唯美的场景，光影层次丰富，柔光漫洒，明暗过渡自然舒适。整体配色通透柔和，色调和谐治愈，线条流畅干净，上色均匀饱满，画面氛围感十足，构图考究大气，人物神态生动鲜活，无五官扭曲、肢体变形等问题，整体呈现出正统番剧原画般的高品质视觉效果。",
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "STRING",
+        "label": "width",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "STRING",
+        "label": "height",
+        "max_upload_size": 20
+      },
+      {
+        "key": "scale",
+        "type": "LIST",
+        "label": "scale",
+        "default": "50",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "7",
+            "label": "7"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          },
+          {
+            "value": "9",
+            "label": "9"
+          },
+          {
+            "value": "10",
+            "label": "10"
+          },
+          {
+            "value": "11",
+            "label": "11"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          },
+          {
+            "value": "13",
+            "label": "13"
+          },
+          {
+            "value": "14",
+            "label": "14"
+          },
+          {
+            "value": "15",
+            "label": "15"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          },
+          {
+            "value": "17",
+            "label": "17"
+          },
+          {
+            "value": "18",
+            "label": "18"
+          },
+          {
+            "value": "19",
+            "label": "19"
+          },
+          {
+            "value": "20",
+            "label": "20"
+          },
+          {
+            "value": "21",
+            "label": "21"
+          },
+          {
+            "value": "22",
+            "label": "22"
+          },
+          {
+            "value": "23",
+            "label": "23"
+          },
+          {
+            "value": "24",
+            "label": "24"
+          },
+          {
+            "value": "25",
+            "label": "25"
+          },
+          {
+            "value": "26",
+            "label": "26"
+          },
+          {
+            "value": "27",
+            "label": "27"
+          },
+          {
+            "value": "28",
+            "label": "28"
+          },
+          {
+            "value": "29",
+            "label": "29"
+          },
+          {
+            "value": "30",
+            "label": "30"
+          },
+          {
+            "value": "31",
+            "label": "31"
+          },
+          {
+            "value": "32",
+            "label": "32"
+          },
+          {
+            "value": "33",
+            "label": "33"
+          },
+          {
+            "value": "34",
+            "label": "34"
+          },
+          {
+            "value": "35",
+            "label": "35"
+          },
+          {
+            "value": "36",
+            "label": "36"
+          },
+          {
+            "value": "37",
+            "label": "37"
+          },
+          {
+            "value": "38",
+            "label": "38"
+          },
+          {
+            "value": "39",
+            "label": "39"
+          },
+          {
+            "value": "40",
+            "label": "40"
+          },
+          {
+            "value": "41",
+            "label": "41"
+          },
+          {
+            "value": "42",
+            "label": "42"
+          },
+          {
+            "value": "43",
+            "label": "43"
+          },
+          {
+            "value": "44",
+            "label": "44"
+          },
+          {
+            "value": "45",
+            "label": "45"
+          },
+          {
+            "value": "46",
+            "label": "46"
+          },
+          {
+            "value": "47",
+            "label": "47"
+          },
+          {
+            "value": "48",
+            "label": "48"
+          },
+          {
+            "value": "49",
+            "label": "49"
+          },
+          {
+            "value": "50",
+            "label": "50"
+          },
+          {
+            "value": "51",
+            "label": "51"
+          },
+          {
+            "value": "52",
+            "label": "52"
+          },
+          {
+            "value": "53",
+            "label": "53"
+          },
+          {
+            "value": "54",
+            "label": "54"
+          },
+          {
+            "value": "55",
+            "label": "55"
+          },
+          {
+            "value": "56",
+            "label": "56"
+          },
+          {
+            "value": "57",
+            "label": "57"
+          },
+          {
+            "value": "58",
+            "label": "58"
+          },
+          {
+            "value": "59",
+            "label": "59"
+          },
+          {
+            "value": "60",
+            "label": "60"
+          },
+          {
+            "value": "61",
+            "label": "61"
+          },
+          {
+            "value": "62",
+            "label": "62"
+          },
+          {
+            "value": "63",
+            "label": "63"
+          },
+          {
+            "value": "64",
+            "label": "64"
+          },
+          {
+            "value": "65",
+            "label": "65"
+          },
+          {
+            "value": "66",
+            "label": "66"
+          },
+          {
+            "value": "67",
+            "label": "67"
+          },
+          {
+            "value": "68",
+            "label": "68"
+          },
+          {
+            "value": "69",
+            "label": "69"
+          },
+          {
+            "value": "70",
+            "label": "70"
+          },
+          {
+            "value": "71",
+            "label": "71"
+          },
+          {
+            "value": "72",
+            "label": "72"
+          },
+          {
+            "value": "73",
+            "label": "73"
+          },
+          {
+            "value": "74",
+            "label": "74"
+          },
+          {
+            "value": "75",
+            "label": "75"
+          },
+          {
+            "value": "76",
+            "label": "76"
+          },
+          {
+            "value": "77",
+            "label": "77"
+          },
+          {
+            "value": "78",
+            "label": "78"
+          },
+          {
+            "value": "79",
+            "label": "79"
+          },
+          {
+            "value": "80",
+            "label": "80"
+          },
+          {
+            "value": "81",
+            "label": "81"
+          },
+          {
+            "value": "82",
+            "label": "82"
+          },
+          {
+            "value": "83",
+            "label": "83"
+          },
+          {
+            "value": "84",
+            "label": "84"
+          },
+          {
+            "value": "85",
+            "label": "85"
+          },
+          {
+            "value": "86",
+            "label": "86"
+          },
+          {
+            "value": "87",
+            "label": "87"
+          },
+          {
+            "value": "88",
+            "label": "88"
+          },
+          {
+            "value": "89",
+            "label": "89"
+          },
+          {
+            "value": "90",
+            "label": "90"
+          },
+          {
+            "value": "91",
+            "label": "91"
+          },
+          {
+            "value": "92",
+            "label": "92"
+          },
+          {
+            "value": "93",
+            "label": "93"
+          },
+          {
+            "value": "94",
+            "label": "94"
+          },
+          {
+            "value": "95",
+            "label": "95"
+          },
+          {
+            "value": "96",
+            "label": "96"
+          },
+          {
+            "value": "97",
+            "label": "97"
+          },
+          {
+            "value": "98",
+            "label": "98"
+          },
+          {
+            "value": "99",
+            "label": "99"
+          },
+          {
+            "value": "100",
+            "label": "100"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "forceSingle",
+        "type": "LIST",
+        "label": "forceSingle",
+        "default": "false",
+        "options": [
+          {
+            "value": "true",
+            "label": "是（支持真人模式）"
+          },
+          {
+            "value": "false",
+            "label": "否"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "minRatio",
+        "type": "STRING",
+        "label": "minRatio",
+        "default": "0.333333",
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxRatio",
+        "type": "STRING",
+        "label": "maxRatio",
+        "default": "3",
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-lite-text-to-image",
+    "name": "seedream-v5-lite-文生图",
+    "name_en": "seedream-v5-lite/text-to-image",
+    "group": "Seedream 5.0 Lite",
+    "binding_id": "2043959790088302594",
+    "sku_id": "2026214940576337921",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "toolsType",
+        "type": "LIST",
+        "label": "toolsType",
+        "default": "web_search",
+        "options": [
+          {
+            "value": "web_search",
+            "label": "web_search"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "3k",
+            "label": "3k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v5-lite-image-to-image",
+    "name": "seedream-v5-lite-图生图",
+    "name_en": "seedream-v5-lite/image-to-image",
+    "group": "Seedream 5.0 Lite",
+    "binding_id": "2043944928629043202",
+    "sku_id": "2026215209183760386",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "3k",
+            "label": "3k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v4-text-to-image",
+    "name": "seedream-v4-文生图",
+    "name_en": "seedream-v4/text-to-image",
+    "group": "Seedream 4.0",
+    "binding_id": "2043960970222841857",
+    "sku_id": "2013061949732220929",
+    "supports_t2i": true,
+    "supports_i2i": false,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  },
+  {
+    "id": "seedream-v4-image-to-image",
+    "name": "seedream-v4-图生图",
+    "name_en": "seedream-v4/image-to-image",
+    "group": "Seedream 4.0",
+    "binding_id": "2043960317954043906",
+    "sku_id": "2013062293031809026",
+    "supports_t2i": false,
+    "supports_i2i": true,
+    "is_free": false,
+    "free_remaining": 0,
+    "fields": [
+      {
+        "key": "prompt",
+        "type": "STRING",
+        "label": "prompt",
+        "required": true,
+        "max_upload_size": 20
+      },
+      {
+        "key": "width",
+        "type": "INT",
+        "label": "width",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "height",
+        "type": "INT",
+        "label": "height",
+        "default": "2048",
+        "max_upload_size": 20
+      },
+      {
+        "key": "imageUrls",
+        "type": "IMAGE",
+        "label": "imageUrls",
+        "required": true,
+        "default": "10",
+        "max_upload_count": 10,
+        "max_upload_size": 10,
+        "multiple_inputs": true
+      },
+      {
+        "key": "sequentialImageGeneration",
+        "type": "LIST",
+        "label": "sequentialImageGeneration",
+        "default": "disabled",
+        "options": [
+          {
+            "value": "disabled",
+            "label": "disabled"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ],
+        "max_upload_size": 20
+      },
+      {
+        "key": "maxImages",
+        "type": "INT",
+        "label": "maxImages",
+        "default": "1",
+        "max_upload_size": 20
+      },
+      {
+        "key": "resolution",
+        "type": "LIST",
+        "label": "resolution",
+        "options": [
+          {
+            "value": "1k",
+            "label": "1k"
+          },
+          {
+            "value": "2k",
+            "label": "2k"
+          },
+          {
+            "value": "4k",
+            "label": "4k"
+          }
+        ],
+        "max_upload_size": 20
+      }
+    ]
+  }
+]

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -1107,8 +1108,13 @@ func SubmitQCGeneric(in RunInput) (*Session, error) {
 			return nil, err
 		}
 	}
-	for key, raw := range in.ExtraImages {
-		if err := addUpload(raw, strings.TrimSpace(key)+".png"); err != nil {
+	extraKeys := make([]string, 0, len(in.ExtraImages))
+	for key := range in.ExtraImages {
+		extraKeys = append(extraKeys, key)
+	}
+	sort.Strings(extraKeys)
+	for _, key := range extraKeys {
+		if err := addUpload(in.ExtraImages[key], strings.TrimSpace(key)+".png"); err != nil {
 			return nil, err
 		}
 	}
@@ -1135,7 +1141,11 @@ func SubmitQCGeneric(in RunInput) (*Session, error) {
 	if u := strings.TrimSpace(in.FirstFrameURL); u != "" {
 		uploaded = append([]string{u}, uploaded...)
 	}
-	injectQCImageParams(params, uploaded)
+	if len(in.QCImageKeys) > 0 {
+		injectQCNamedImageParams(params, in.QCImageKeys, uploaded)
+	} else {
+		injectQCImageParams(params, uploaded)
+	}
 
 	projectID, err := client.QCProjectCreate(fmt.Sprint(params["prompt"]))
 	if err != nil {
@@ -1173,7 +1183,8 @@ func SubmitQCGeneric(in RunInput) (*Session, error) {
 	} else if !in.AllowPaid {
 		return nil, fmt.Errorf("qc not free (set allow_paid): points=%s insufficient=%s", fee.RequiredPointUnit, fee.InsufficientType)
 	} else if !fee.Passed || fee.InsufficientType != "" {
-		return nil, fmt.Errorf("qc paid quote rejected: passed=%v points=%s insufficient=%s", fee.Passed, fee.RequiredPointUnit, fee.InsufficientType)
+		return nil, fmt.Errorf("qc paid quote rejected: passed=%v points=%s cash=%s insufficient=%s team=%s",
+			fee.Passed, fee.RequiredPointUnit, fee.RequiredCashAmount, fee.InsufficientType, client.TeamID)
 	}
 
 	prepared, err := client.QCPrepare(createReq)
@@ -1251,6 +1262,31 @@ func injectQCImageParams(params map[string]any, urls []string) {
 			break
 		}
 		setIfEmpty(fmt.Sprintf("refImage%d", i+1), u)
+	}
+}
+
+// injectQCNamedImageParams fills the model-declared IMAGE keys with uploaded URLs.
+// A key is treated as a list when it is plural ("imageUrls") or has several URLs.
+func injectQCNamedImageParams(params map[string]any, keys []string, urls []string) {
+	if params == nil || len(keys) == 0 {
+		return
+	}
+	if len(urls) == 0 {
+		return
+	}
+	for _, key := range keys {
+		key = strings.TrimSpace(key)
+		if key == "" {
+			continue
+		}
+		if _, ok := params[key]; ok {
+			continue
+		}
+		if strings.HasSuffix(strings.ToLower(key), "urls") || strings.HasSuffix(strings.ToLower(key), "images") {
+			params[key] = urls
+			continue
+		}
+		params[key] = urls[0]
 	}
 }
 

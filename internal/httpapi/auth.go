@@ -125,7 +125,12 @@ func (s *Server) withActor(next http.HandlerFunc) http.HandlerFunc {
 				s.redirectLogin(w, r)
 				return
 			}
-			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "未登录或登录已失效"})
+			msg := "未登录或登录已失效"
+			if strings.HasPrefix(r.URL.Path, "/v1/") {
+				// /v1 是给外部客户端用的：说清楚是缺 Key，而不是“登录失效”。
+				msg = "缺少或无效的 API Key：请求头需带 Authorization: Bearer <你的 Key>（控制台「API Key」页创建）"
+			}
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": msg})
 			return
 		}
 		next(w, r.WithContext(withActor(r.Context(), a)))
@@ -151,7 +156,7 @@ func (s *Server) withUserSubmit(next http.HandlerFunc) http.HandlerFunc {
 	return s.withActor(func(w http.ResponseWriter, r *http.Request) {
 		a, _ := actorFromRequest(r)
 		path := strings.TrimRight(r.URL.Path, "/")
-		isCreate := r.Method == http.MethodPost && (path == "/v1/videos" || path == "/v1/images/generations")
+		isCreate := r.Method == http.MethodPost && (path == "/v1/videos" || path == "/v1/images/generations" || path == "/v1/images/edits")
 		if isCreate && !a.IsAdmin() && !a.IsUser() {
 			writeJSON(w, http.StatusForbidden, map[string]any{"error": "无权提交任务"})
 			return

@@ -413,60 +413,11 @@ func (w *Worker) loginForTask(acc store.Account) (*runninghub.Client, error) {
 	var out *runninghub.Client
 	var newAT, newRT string
 	err := w.egress.Do(acc, baseURL, func(client *runninghub.Client) error {
-		at := strings.TrimSpace(acc.AccessToken)
-		if runninghub.AccessTokenFresh(at, 24*time.Hour) {
-			client.SetAccessToken(at)
-			out = client
-			return nil
-		}
-		if strings.TrimSpace(acc.Email) == "" || strings.TrimSpace(acc.Password) == "" {
-			if at != "" {
-				client.SetAccessToken(at)
-				out = client
-				return nil
-			}
-			return fmt.Errorf("email+password or access_token required")
-		}
-		login, err := client.PwdLogin(acc.Email, acc.Password)
+		at, rt, err := client.ResolveAccessToken(acc.AccessToken, acc.RefreshToken, acc.Email, acc.Password, 24*time.Hour)
 		if err != nil {
-			if at != "" {
-				client.SetAccessToken(at)
-				out = client
-				return nil
-			}
 			return err
 		}
-		data, _ := login["data"].(map[string]any)
-		token := ""
-		rt := ""
-		if data != nil {
-			if v, ok := data["access_token"].(string); ok {
-				token = strings.TrimSpace(v)
-			}
-			if token == "" {
-				if v, ok := data["accessToken"].(string); ok {
-					token = strings.TrimSpace(v)
-				}
-			}
-			if v, ok := data["refresh_token"].(string); ok {
-				rt = strings.TrimSpace(v)
-			}
-			if rt == "" {
-				if v, ok := data["refreshToken"].(string); ok {
-					rt = strings.TrimSpace(v)
-				}
-			}
-		}
-		if token == "" {
-			if at != "" {
-				client.SetAccessToken(at)
-				out = client
-				return nil
-			}
-			return fmt.Errorf("login missing access_token")
-		}
-		client.SetAccessToken(token)
-		newAT, newRT = token, rt
+		newAT, newRT = at, rt
 		out = client
 		return nil
 	})
@@ -526,8 +477,22 @@ func (w *Worker) runOne(task store.VideoTask) error {
 	acc, err := w.pool.Acquire(w.acquireScope(task.UserID), task.ID)
 	if err != nil {
 		if errors.Is(err, accounts.ErrUnavailable) {
+			// 没有可用账号时不能无限热重试（会在 queued 里死循环刷日志）。
+			// 先退避等待，超过上限就以 NO_ACCOUNT 收尾，提示去控制台加账号。
+			const maxNoAccountAttempts = 10
+			if task.Attempts >= maxNoAccountAttempts {
+				_ = w.store.FinishTaskFail(task.ID, "NO_ACCOUNT", "no available accounts: 请先在控制台「账号」里添加账号")
+				return err
+			}
 			_ = w.store.RequeueTask(task.ID, "NO_ACCOUNT", "no available accounts")
-			time.Sleep(3 * time.Second)
+			wait := time.Duration(task.Attempts) * 3 * time.Second
+			if wait < 3*time.Second {
+				wait = 3 * time.Second
+			}
+			if wait > 30*time.Second {
+				wait = 30 * time.Second
+			}
+			time.Sleep(wait)
 			return err
 		}
 		_ = w.store.FinishTaskFail(task.ID, "POOL", err.Error())
@@ -554,6 +519,7 @@ func (w *Worker) runOne(task store.VideoTask) error {
 		Email:           acc.Email,
 		Password:        acc.Password,
 		AccessToken:     acc.AccessToken,
+		TeamID:          acc.TeamID,
 		AnonymousID:     acc.AnonymousID,
 		FingerprintJSON: acc.FingerprintJSON,
 		Prompt:          task.Prompt,
@@ -581,6 +547,7 @@ func (w *Worker) runOne(task store.VideoTask) error {
 		in.CategoryID = qcMeta.CategoryID
 		in.CreationMode = qcMeta.CreationMode
 		in.QCParams = qcMeta.Params
+		in.QCImageKeys = qcMeta.ImageKeys
 		in.AllowPaid = qcMeta.AllowPaid
 	}
 

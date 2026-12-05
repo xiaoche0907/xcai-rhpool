@@ -11,6 +11,152 @@
 
 也可用 `X-API-Key`。
 
+## 图像模型协议（快捷创作 · 全部图像模型）
+
+RunningHub「快捷创作」里的图像模型（Seedream 5.5、可灵 4.0、全能图片系列等）全部由 Runow QC 提供，
+每个模型的参数不同。本网关不写死任何一个模型：启动后从
+`/qc-service/api/qc/v2/models`（IMAGE 分类，公开接口，跟随 `RH2API_BASE_URL` 的 .ai / .cn 站点）
+拉取**模型清单 + 每个模型的参数 schema**，缓存 10 分钟，对外直接作为协议暴露。
+
+下游只需要 `model` + `prompt`（+ 该模型自己的参数），不需要 `submit_mode` / `binding_id` / `sku_id`。
+
+### 1. 列模型
+
+`GET /v1/models`
+
+**列表口径 = 快捷创作「选择图片模型」下拉的行数**：一个模型家族一行，不把「文生图 / 图生图」两个变体拆成两条。
+当前 `.cn` 站点是 27 行（下拉里 26 行 + 被收藏置顶而重复出现的那 1 个）。
+
+| 字段 | 说明 |
+|------|------|
+| `id` | 家族公开 id（由上游模型路径生成，稳定不变），如 `seedream-v5.5`、`kling-v4-image` |
+| `display_name` / `group` | 展示名（与官网下拉一致）/ 同名字段 |
+| `supports_t2i` / `supports_i2i` | 该家族是否支持文生图 / 图生图 |
+| `max_refs` | 参考图上限 |
+| `free` | 是否免费（当前图像模型基本都走积分） |
+| `schema_url` | 该模型参数协议地址：`/v1/models/{id}` |
+
+变体由网关按请求自动选：**带参考图走图生图变体，不带就走文生图变体**，不用自己指定。
+需要逐个变体看时：
+
+| 形式 | 结果 |
+|------|------|
+| `GET /v1/models?flat=1` | 扁平列表，一变体一条（`.cn` 52 条） |
+| `GET /v1/models?include=legacy` | 追加旧的免费模型（+4） |
+| `GET /v1/models?flat=1&include=all` | 全部（`.cn` 56 条，与老版本行为一致） |
+
+```bash
+curl -s $BASE/v1/models -H "Authorization: Bearer $KEY"
+```
+
+### 2. 查单个模型的参数协议
+
+`GET /v1/models/{id}`
+
+`id` 既可以是家族 id（`seedream-v5.5`），也可以是变体 id（`seedream-v5.5-image-to-image`）。
+
+家族 id 返回顶层 `parameters[]`（默认变体即文生图那套）+ `variants[]`，每个 variant 带自己的 `parameters[]`。
+想确认带参考图时到底能用哪些字段，看 `variants` 里 `supports_i2i=true` 那一条。
+
+`parameters[]` 每项即一个可传参数：
+
+| 字段 | 说明 |
+|------|------|
+| `key` | 上游参数名（直接可用） |
+| `type` | `STRING` / `LIST` / `INT` / `BOOLEAN` / `IMAGE` |
+| `required` / `default` | 是否必填 / 默认值 |
+| `options[]` | LIST 的合法取值（`value` + `label`） |
+| `max_upload_count` | IMAGE 字段的参考图上限 |
+
+同时返回 `aliases`（友好参数名 → 上游参数名），例如 `aspect_ratio → aspectRatio`。
+
+```bash
+curl -s $BASE/v1/models/seedream-v5.5 -H "Authorization: Bearer $KEY"
+```
+
+以 Seedream 5.5 文生图为例（与官网「生成参数」面板一致）：
+
+| 参数 | 类型 | 可选值 / 默认 |
+|------|------|----------------|
+| `prompt` | STRING（必填） | — |
+| `resolution` | LIST | `1K` `1.5K` `2K`（默认 `2K`） |
+| `outputFormat` | LIST | `png` `jpeg`（默认 `png`） |
+| `watermark` | LIST | `false` `true`（默认 `false`） |
+| `background` | LIST | `auto` `transparent` `opaque`（默认 `auto`） |
+| `optimizePromptMode` | LIST | `standard` |
+| `width` / `height` | INT | 默认 `1024`（想精确控尺寸时传） |
+| `safetyIdentifier` | STRING | 终端用户标识（选填） |
+
+### 3. 通用参数别名（所有模型通用）
+
+**每个模型的参数集合不同**，下面只是"友好名 → 上游字段名"的翻译表；某个模型没有那个字段时，传了就会 400，不会硬套成别的模型的参数。
+
+| 下游传 | 映射到 |
+|--------|--------|
+| `aspect_ratio` / `size` | 先 `aspectRatio`，再 `ratio`，再 `size`(STRING)，最后 `width`+`height` |
+| `resolution` | `resolution` |
+| `quality` | 模型有 `quality` 就往 `quality`；只有 `resolution` 时按档位映射（`low`→第一个、`medium`→中间、`high`/`xhigh`/`max`→最后一个） |
+| `output_format` / `format` | `outputFormat` |
+| `watermark` | `watermark` |
+| `background` | `background` |
+| `prompt_optimize` | `optimizePromptMode` / `promptOptimize` |
+| `n` / `num_images` | `n` / `numImages` |
+| `width` / `height` | `width` / `height` |
+| `end_user_id` / `safety_identifier` | `safetyIdentifier` |
+| `negative_prompt` | `negativePrompt` |
+| `scale` / `complexity` / `moderation` / `thinking_level` | 同名上游字段（只有声明了该字段的模型可用） |
+| `skills` / `skill` | `skill`（Kling V4 长图） |
+| `length` / `max_images` / `sequential` / `force_single` | `length` / `maxImages` / `sequentialImageGeneration` / `forceSingle` |
+| `svg_model` / `svg_reasoning` / `compression` | `svgModel` / `svgReasoningEffort` / `outputCompression` |
+| `frame_count` / `frame_duration_ms` | `frameCount` / `frameDurationMs` |
+| `mask_url` / `markup_url` / `min_ratio` / `max_ratio` | `maskUrl` / `markupUrl` / `minRatio` / `maxRatio` |
+
+尺寸规则（按模型自己的画布字段分三种）：
+
+- 有 `aspectRatio`：直接传该模型列出的比例（不同模型可选比例不同，`GET /v1/models/{id}` 可查）；也接受 `size: "1024x1536"` 自动折算成比例。
+- 只有 `width` / `height`（Seedream 5.x、即梦 4.6）：`aspect_ratio: "9:16"` 按模型默认画布面积换算成像素（8 的倍数）；或 `size: "1024x1536"` 精确指定。
+- `size` 是 STRING 字段（GPT-Image 2.x）：可传 `auto` 或 `1024x1536`；传比例会自动换成像素（如 `768x1368`）。
+
+取值校验是严格的：**未知参数、非法取值一律 400**，`message` 里会列出该模型的可用参数 / 可选值，不会静默丢弃。
+
+> 逐模型参数总表（当前目录全部图像模型的字段、类型、必填、默认值、可选值）见 [`docs/image-models.md`](./image-models.md)，由 `go run ./cmd/imgdoc` 从线上目录生成；机器可读版本是同目录 `image-models.json`。更换站点（`.cn` / `.ai`）后模型 id 会不同（如 Seedream 5.5 在 `.ai` 是 `dola-seedream-5.5-text-to-image`），以 `GET /v1/models` 为准。
+
+### 4. 生成
+
+`POST /v1/images/generations`（JSON 或 multipart）
+
+```bash
+curl -s -X POST $BASE/v1/images/generations \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-v5.5",
+    "prompt": "高端香水广告图，柔光展台，商业摄影",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "watermark": "false",
+    "background": "auto"
+  }'
+```
+
+图生图（带参考图即自动切到图生图变体，`model` 仍写家族 id；也可以直接写变体 id）：
+
+```bash
+# multipart 上传
+-F model=seedream-v5.5 -F prompt='改成水彩风格' -F image=@./ref.png
+# JSON base64
+{"model":"seedream-v5.5","prompt":"改成水彩风格","image_base64":"<PNG/JPG base64>"}
+# 公网 URL（需上游可直接访问，建议用 RunningHub 域名下的图）
+{"model":"seedream-v5.5","prompt":"改成水彩风格","image_urls":["https://..."]}
+```
+
+本地文件 / base64 会先由网关上传到 RunningHub COS，再按该模型的 IMAGE 字段（`imageUrls` / `image` / `imageUrl`）写入参数。
+
+响应与 OpenAI Images 一致：同步返回 `data[0].url`；`?async=1` 时返回 `id`，用 `GET /v1/images/{id}` 轮询。
+号池暂时没有空闲账号时，同步请求会立即返回 `status: queued` 和轮询 id（不会干等）。
+
+`allow_paid`：图像模型基本都是积分模型，默认 `true`（会消耗账号积分）；传 `false` 时只允许免费模型。
+
 ## OpenAI 兼容（官方免费生图 / 生视频）
 
 对外只传 **`model` id**，不要传 `submit_mode`。

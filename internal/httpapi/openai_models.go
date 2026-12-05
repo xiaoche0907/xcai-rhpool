@@ -26,6 +26,14 @@ type openAIModel struct {
 	DefaultSync  bool   `json:"default_sync"`
 	MaxRefs      int    `json:"max_refs,omitempty"`
 	CreationMode string `json:"creation_mode,omitempty"` // video only
+	// Quick-creation image models only.
+	Group       string               `json:"group,omitempty"`
+	Free        bool                 `json:"free"`
+	FreeLeft    int                  `json:"free_remaining,omitempty"`
+	SupportsT2I bool                 `json:"supports_t2i,omitempty"`
+	SupportsI2I bool                 `json:"supports_i2i,omitempty"`
+	SchemaURL   string               `json:"schema_url,omitempty"`
+	Parameters  []runninghub.QCField `json:"parameters,omitempty"` // only in model detail
 }
 
 func openAIModelCatalog() []openAIModel {
