@@ -15,11 +15,9 @@ package main
 
 import (
 	"bytes"
-	"encoding/binary"
+	_ "embed"
 	"flag"
 	"fmt"
-	"image"
-	"image/color"
 	"net"
 	"net/http"
 	"os"
@@ -32,6 +30,14 @@ import (
 
 	"github.com/getlantern/systray"
 )
+
+// 应用图标：正常态用于服务运行中，灰度态用于已停止。
+//
+//go:embed icon.ico
+var iconOn []byte
+
+//go:embed icon-off.ico
+var iconOff []byte
 
 const (
 	appName    = "RunningHub 反代网关"
@@ -61,7 +67,7 @@ func main() {
 }
 
 func (a *app) onReady() {
-	systray.SetIcon(icoBytes(32, color.RGBA{R: 0x6B, G: 0x72, B: 0x80, A: 0xFF}))
+	systray.SetIcon(iconOff)
 	systray.SetTooltip(appName + " · 启动中")
 	systray.SetTitle("")
 
@@ -231,14 +237,14 @@ func (a *app) guard(status, open, start, stop *systray.MenuItem) {
 		if cur != known {
 			known = cur
 			if up {
-				systray.SetIcon(icoBytes(32, color.RGBA{R: 0x10, G: 0xB9, B: 0x81, A: 0xFF}))
+				systray.SetIcon(iconOn)
 				systray.SetTooltip(appName + "\n运行中 · " + a.addr)
 				status.SetTitle("状态：运行中 · " + a.addr)
 				open.Enable()
 				start.Disable()
 				stop.Enable()
 			} else {
-				systray.SetIcon(icoBytes(32, color.RGBA{R: 0x6B, G: 0x72, B: 0x80, A: 0xFF}))
+				systray.SetIcon(iconOff)
 				systray.SetTooltip(appName + "\n已停止")
 				status.SetTitle("状态：已停止")
 				open.Disable()
@@ -352,91 +358,4 @@ func setAutoStart(on bool) {
 		return
 	}
 	_ = exec.Command("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "RH2API", "/f").Run()
-}
-
-// icoBytes 在内存里画一个圆角方块 + 三根竖条的图标，返回 32bpp DIB 形式的 .ico。
-// 用 DIB 而不是 PNG：CreateIconFromResourceEx 对 PNG 压缩图标的支持不稳定。
-func icoBytes(size int, base color.RGBA) []byte {
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	r := float64(size) * 0.26
-	f := float64(size)
-	inside := func(x, y float64) bool {
-		if x < r && y < r {
-			return dist(x, y, r, r) <= r*r
-		}
-		if x > f-r && y < r {
-			return dist(x, y, f-r, r) <= r*r
-		}
-		if x < r && y > f-r {
-			return dist(x, y, r, f-r) <= r*r
-		}
-		if x > f-r && y > f-r {
-			return dist(x, y, f-r, f-r) <= r*r
-		}
-		return true
-	}
-	white := color.RGBA{R: 0xFF, G: 0xFF, B: 0xFF, A: 0xFF}
-	bars := [][3]float64{
-		{0.28, 0.38, 0.34}, // x0, x1, 高度比例
-		{0.45, 0.55, 0.58},
-		{0.62, 0.72, 0.42},
-	}
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			c := color.RGBA{}
-			if inside(float64(x)+0.5, float64(y)+0.5) {
-				c = base
-				for _, b := range bars {
-					x0, x1, h := b[0]*f, b[1]*f, b[2]*f
-					y0 := f/2 - h/2
-					y1 := f/2 + h/2
-					if float64(x) >= x0 && float64(x) < x1 && float64(y) >= y0 && float64(y) < y1 {
-						c = white
-					}
-				}
-			}
-			img.SetRGBA(x, y, c)
-		}
-	}
-
-	rows := make([]byte, 0, size*size*4)
-	for y := size - 1; y >= 0; y-- {
-		for x := 0; x < size; x++ {
-			c := img.RGBAAt(x, y)
-			rows = append(rows, c.B, c.G, c.R, c.A)
-		}
-	}
-	maskRow := ((size + 31) / 32) * 4
-	mask := make([]byte, maskRow*size)
-
-	hdr := make([]byte, 40)
-	binary.LittleEndian.PutUint32(hdr[0:], 40)
-	binary.LittleEndian.PutUint32(hdr[4:], uint32(size))
-	binary.LittleEndian.PutUint32(hdr[8:], uint32(size*2))
-	binary.LittleEndian.PutUint16(hdr[12:], 1)
-	binary.LittleEndian.PutUint16(hdr[14:], 32)
-	binary.LittleEndian.PutUint32(hdr[20:], uint32(len(rows)+len(mask)))
-
-	dib := append(hdr, rows...)
-	dib = append(dib, mask...)
-
-	var buf bytes.Buffer
-	binary.Write(&buf, binary.LittleEndian, uint16(0))
-	binary.Write(&buf, binary.LittleEndian, uint16(1))
-	binary.Write(&buf, binary.LittleEndian, uint16(1))
-	buf.WriteByte(byte(size))
-	buf.WriteByte(byte(size))
-	buf.WriteByte(0)
-	buf.WriteByte(0)
-	binary.Write(&buf, binary.LittleEndian, uint16(1))
-	binary.Write(&buf, binary.LittleEndian, uint16(32))
-	binary.Write(&buf, binary.LittleEndian, uint32(len(dib)))
-	binary.Write(&buf, binary.LittleEndian, uint32(22))
-	buf.Write(dib)
-	return buf.Bytes()
-}
-
-func dist(x, y, cx, cy float64) float64 {
-	dx, dy := x-cx, y-cy
-	return dx*dx + dy*dy
 }

@@ -36,6 +36,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\rh2api.exe
+SetupIconFile=icon.ico
 CloseApplications=no
 SetupLogging=yes
 MinVersion=10.0
