@@ -41,7 +41,7 @@ SetupLogging=yes
 MinVersion=10.0
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "..\tools\InnoSetup\Languages\ChineseSimplified.isl"
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
