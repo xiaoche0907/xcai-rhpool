@@ -106,14 +106,38 @@ func pickPort(preferred string) string {
 	base := 8088
 	_, _ = fmt.Sscanf(preferred, "%d", &base)
 	for p := base; p < base+20; p++ {
-		addr := fmt.Sprintf("127.0.0.1:%d", p)
-		ln, err := net.Listen("tcp", addr)
-		if err == nil {
-			_ = ln.Close()
+		if portFree(p) {
 			return fmt.Sprintf("%d", p)
 		}
 	}
 	return preferred
+}
+
+// portFree 判断端口是否可用。
+// Windows 上一个进程监听 [::]:8088（IPv6 双栈）时，仍然可以成功 bind 127.0.0.1:8088，
+// 只靠 bind 会把已占用的端口误判为空闲，所以必须先拨号确认没有服务应答。
+func portFree(port int) bool {
+	if dialable("tcp", fmt.Sprintf("127.0.0.1:%d", port)) {
+		return false
+	}
+	if dialable("tcp", fmt.Sprintf("[::1]:%d", port)) {
+		return false
+	}
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		return false
+	}
+	_ = ln.Close()
+	return true
+}
+
+func dialable(network, addr string) bool {
+	c, err := net.DialTimeout(network, addr, 300*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	_ = c.Close()
+	return true
 }
 
 func parsePort(addr string) string {

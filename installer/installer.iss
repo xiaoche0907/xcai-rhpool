@@ -22,6 +22,9 @@ VersionInfoDescription={#AppName} 安装程序
 DefaultDirName={autopf}\RH2API
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
+DisableDirPage=no
+UsePreviousAppDir=yes
+AllowRootDirectory=no
 OutputDir=..\dist
 OutputBaseFilename=RH2API-Setup-v{#AppVersion}
 Compression=lzma2/ultra64
@@ -48,11 +51,18 @@ Name: "autostart"; Description: "开机自动启动"; GroupDescription: "附加�
 Source: "..\build\stage\rh2api.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\stage\RH2API-Starter.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\stage\UserGuide-CN.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "stop-instance.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\stage\web\dist\*"; DestDir: "{app}\web\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\RH2API-Starter.exe"; WorkingDir: "{app}"; Comment: "启动 {#AppName} 并打开控制台"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\RH2API-Starter.exe"; WorkingDir: "{app}"; Comment: "启动 {#AppName} 并打开控制台"; Tasks: desktopicon
+
+[Dirs]
+; 装到 Program Files 时普通用户也要能写 .env 与运行数据，否则服务起不来
+Name: "{app}"; Permissions: users-modify
+Name: "{app}\data"; Permissions: users-modify
+Name: "{app}\logs"; Permissions: users-modify
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "RH2API"; ValueData: """{app}\RH2API-Starter.exe"" -silent"; Flags: uninsdeletevalue; Tasks: autostart
@@ -61,8 +71,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\RH2API-Starter.exe"; Description: "立即启动 {#AppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{sys}\taskkill.exe"; Parameters: "/IM rh2api.exe /F"; Flags: runhidden; RunOnceId: "StopServer"
-Filename: "{sys}\taskkill.exe"; Parameters: "/IM RH2API-Starter.exe /F"; Flags: runhidden; RunOnceId: "StopStarter"
+; 只结束本安装目录下的进程。按镜像名 taskkill /IM 会误杀装在其它目录的实例
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""{app}\stop-instance.ps1"" -AppDir ""{app}"""; Flags: runhidden; RunOnceId: "StopServer"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\web"
