@@ -7,33 +7,20 @@
             <BrandMark size="xl" :decorative="false" />
           </div>
           <h1 class="text-3xl font-semibold text-foreground">runninghub2api</h1>
-          <p class="mt-2 text-sm text-muted-foreground">
-            {{ mode === 'register' ? '注册普通用户' : '控制台登录' }}
-          </p>
+          <p class="mt-2 text-sm text-muted-foreground">{{ subtitle }}</p>
         </div>
 
-        <div v-if="registrationEnabled" class="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-border p-1">
-          <button
-            type="button"
-            class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
-            :class="mode === 'login' ? 'bg-[hsl(var(--primary)_/_0.12)] text-foreground' : 'text-muted-foreground'"
-            @click="mode = 'login'"
-          >
-            登录
-          </button>
-          <button
-            type="button"
-            class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
-            :class="mode === 'register' ? 'bg-[hsl(var(--primary)_/_0.12)] text-foreground' : 'text-muted-foreground'"
-            @click="mode = 'register'"
-          >
-            注册
-          </button>
-        </div>
+        <!-- 首次运行：创建管理员 -->
+        <form v-if="needsSetup" class="mt-8 space-y-5" @submit.prevent="submit">
+          <div class="rounded-2xl border border-[hsl(var(--primary)_/_0.35)] bg-[hsl(var(--primary)_/_0.08)] p-4 text-left">
+            <p class="text-sm font-medium text-foreground">这台实例还没有管理员</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+              你创建的第一个账号就是管理员，拥有全部权限。创建后自动登录，密码请自己保管。
+            </p>
+          </div>
 
-        <form class="mt-8 space-y-6" @submit.prevent="submit">
           <div class="space-y-2">
-            <label for="username" class="ui-field-label text-sm font-medium text-foreground">账号</label>
+            <label for="username" class="ui-field-label text-sm font-medium text-foreground">管理员账号</label>
             <Input
               id="username"
               v-model="username"
@@ -41,7 +28,7 @@
               size="md"
               block
               autocomplete="username"
-              placeholder="用户名"
+              placeholder="至少 3 位，例如 xiaoche"
               :disabled="loading"
             />
           </div>
@@ -54,34 +41,109 @@
               type="password"
               size="md"
               block
-              autocomplete="current-password"
-              :placeholder="mode === 'register' ? '至少 6 位' : '输入密码'"
+              autocomplete="new-password"
+              placeholder="至少 6 位"
               :disabled="loading"
             />
           </div>
 
-          <Button
-            type="submit"
-            size="md"
-            variant="primary"
-            block
-            :disabled="loading || !username.trim() || !password"
-          >
-            {{ loading ? '处理中...' : mode === 'register' ? '注册并登录' : '登录' }}
+          <div class="space-y-2">
+            <label for="confirm" class="ui-field-label text-sm font-medium text-foreground">确认密码</label>
+            <Input
+              id="confirm"
+              v-model="confirm"
+              type="password"
+              size="md"
+              block
+              autocomplete="new-password"
+              placeholder="再输入一次"
+              :disabled="loading"
+            />
+          </div>
+
+          <Button type="submit" size="md" variant="primary" block :disabled="initBlocked">
+            {{ loading ? '创建中...' : '创建管理员并进入控制台' }}
           </Button>
 
           <p v-if="error" class="text-center text-sm text-[hsl(var(--tone-error-strong))]">{{ error }}</p>
-          <p v-else-if="!registrationEnabled" class="text-center text-xs text-muted-foreground">
-            公开注册已关闭，请使用已有账号或联系管理员
+          <p v-else class="text-center text-xs leading-relaxed text-muted-foreground">
+            忘记密码时，可在安装目录执行 <span class="font-mono">rh2api.exe -reset-admin</span> 重置
           </p>
         </form>
+
+        <!-- 常规登录 / 注册 -->
+        <template v-else>
+          <div v-if="registrationEnabled" class="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-border p-1">
+            <button
+              type="button"
+              class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
+              :class="mode === 'login' ? 'bg-[hsl(var(--primary)_/_0.12)] text-foreground' : 'text-muted-foreground'"
+              @click="mode = 'login'"
+            >
+              登录
+            </button>
+            <button
+              type="button"
+              class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
+              :class="mode === 'register' ? 'bg-[hsl(var(--primary)_/_0.12)] text-foreground' : 'text-muted-foreground'"
+              @click="mode = 'register'"
+            >
+              注册
+            </button>
+          </div>
+
+          <form class="mt-8 space-y-6" @submit.prevent="submit">
+            <div class="space-y-2">
+              <label for="username" class="ui-field-label text-sm font-medium text-foreground">账号</label>
+              <Input
+                id="username"
+                v-model="username"
+                type="text"
+                size="md"
+                block
+                autocomplete="username"
+                placeholder="用户名"
+                :disabled="loading"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <label for="password" class="ui-field-label text-sm font-medium text-foreground">密码</label>
+              <Input
+                id="password"
+                v-model="password"
+                type="password"
+                size="md"
+                block
+                autocomplete="current-password"
+                :placeholder="mode === 'register' ? '至少 6 位' : '输入密码'"
+                :disabled="loading"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              size="md"
+              variant="primary"
+              block
+              :disabled="loading || !username.trim() || !password"
+            >
+              {{ loading ? '处理中...' : mode === 'register' ? '注册并登录' : '登录' }}
+            </Button>
+
+            <p v-if="error" class="text-center text-sm text-[hsl(var(--tone-error-strong))]">{{ error }}</p>
+            <p v-else-if="!registrationEnabled" class="text-center text-xs text-muted-foreground">
+              公开注册已关闭，请使用已有账号或联系管理员
+            </p>
+          </form>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Button, Input } from 'nanocat-ui'
 import BrandMark from '@/components/BrandMark.vue'
@@ -92,10 +154,24 @@ const router = useRouter()
 const route = useRoute()
 const username = ref('')
 const password = ref('')
+const confirm = ref('')
 const error = ref('')
 const loading = ref(false)
 const mode = ref('login')
 const registrationEnabled = ref(false)
+const needsSetup = ref(false)
+
+const subtitle = computed(() => {
+  if (needsSetup.value) return '首次运行 · 创建管理员账号'
+  return mode.value === 'register' ? '注册普通用户' : '控制台登录'
+})
+
+const initBlocked = computed(() => {
+  if (loading.value) return true
+  if (username.value.trim().length < 3) return true
+  if (password.value.length < 6) return true
+  return password.value !== confirm.value
+})
 
 function postLoginPath(role) {
   const home = homePathForRole(role)
@@ -113,11 +189,18 @@ function postLoginPath(role) {
 
 async function submit() {
   error.value = ''
+  if (needsSetup.value) {
+    if (password.value !== confirm.value) {
+      error.value = '两次输入的密码不一致'
+      return
+    }
+  }
   loading.value = true
   try {
     clearSession()
-    const res =
-      mode.value === 'register'
+    const res = needsSetup.value
+      ? await api.register(username.value.trim(), password.value)
+      : mode.value === 'register'
         ? await api.register(username.value.trim(), password.value)
         : await api.login(username.value.trim(), password.value)
     if (!res?.token) throw new Error(mode.value === 'register' ? '注册失败：未返回会话' : '登录失败：未返回会话')
@@ -134,10 +217,18 @@ async function submit() {
 
 onMounted(async () => {
   try {
-    const res = await api.registrationStatus()
-    registrationEnabled.value = !!res?.enabled
+    const res = await api.setupStatus()
+    needsSetup.value = !!res?.needs_setup
+    registrationEnabled.value = !!res?.registration_enabled
   } catch {
-    registrationEnabled.value = false
+    // 老版本后端没有这个接口时，按常规登录处理
+    needsSetup.value = false
+    try {
+      const res = await api.registrationStatus()
+      registrationEnabled.value = !!res?.enabled
+    } catch {
+      registrationEnabled.value = false
+    }
   }
 })
 </script>

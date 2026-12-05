@@ -99,7 +99,11 @@ func (s *Store) CountAdmins() (int, error) {
 
 // EnsureAdminUser bootstraps the first admin from env only when no admin exists.
 // Existing admin username/password in DB are never overwritten by deploy/.env.
+// 未配置密码时（桌面安装包默认如此）不创建任何账号，由控制台首次打开时注册管理员。
 func (s *Store) EnsureAdminUser(username, password string) (User, error) {
+	if strings.TrimSpace(password) == "" {
+		return User{}, nil
+	}
 	if n, err := s.CountAdmins(); err != nil {
 		return User{}, err
 	} else if n > 0 {
@@ -122,13 +126,59 @@ func (s *Store) EnsureAdminUser(username, password string) (User, error) {
 		return User{}, err
 	}
 	if strings.TrimSpace(password) == "" {
-		password = "admin123"
+		return User{}, fmt.Errorf("password required")
 	}
 	hash, err := HashPassword(password)
 	if err != nil {
 		return User{}, err
 	}
 	return s.CreateUser(username, hash, RoleAdmin)
+}
+
+// ResetAdminPassword 给管理员换一个随机密码并返回明文（仅此一次，不落库）。
+// 用于忘记密码时自救：rh2api.exe -reset-admin [用户名]
+func (s *Store) ResetAdminPassword(username string) (string, string, error) {
+	var (
+		u   User
+		err error
+	)
+	if strings.TrimSpace(username) == "" {
+		id := s.FirstAdminID()
+		if id <= 0 {
+			return "", "", fmt.Errorf("还没有任何管理员账号")
+		}
+		u, err = s.GetUser(id)
+	} else {
+		u, err = s.GetUserByUsername(username)
+	}
+	if err != nil {
+		return "", "", err
+	}
+	if u.Role != RoleAdmin {
+		return "", "", fmt.Errorf("%s 不是管理员账号", u.Username)
+	}
+	pw := randomPassword(12)
+	hash, herr := HashPassword(pw)
+	if herr != nil {
+		return "", "", herr
+	}
+	if _, err := s.db.Exec(`UPDATE users SET password_hash=?, updated_at=? WHERE id=?`, hash, now(), u.ID); err != nil {
+		return "", "", err
+	}
+	return u.Username, pw, nil
+}
+
+// randomPayout excludes look-alike characters so the password can be typed by hand.
+func randomPassword(n int) string {
+	const alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		return "rh2api-reset-please-retry"
+	}
+	for i := range b {
+		b[i] = alphabet[int(b[i])%len(alphabet)]
+	}
+	return string(b)
 }
 
 func (s *Store) CreateUser(username, passwordHash, role string) (User, error) {

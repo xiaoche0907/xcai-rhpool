@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -26,12 +28,38 @@ func main() {
 	}
 	defer st.Close()
 
+	// 忘记密码时自救：rh2api.exe -reset-admin [用户名]
+	// 只改密码、打印一次明文，然后退出，不启动服务。
+	if len(os.Args) > 1 && (os.Args[1] == "-reset-admin" || os.Args[1] == "--reset-admin") {
+		name := cfg.AdminUser
+		if len(os.Args) > 2 {
+			name = os.Args[2]
+		}
+		who, pw, rerr := st.ResetAdminPassword(name)
+		if rerr != nil {
+			fmt.Fprintf(os.Stderr, "重置失败：%v\n", rerr)
+			os.Exit(1)
+		}
+		fmt.Printf("用户名：%s\n新密码：%s\n", who, pw)
+		// 同时落一份文件，省得去翻终端输出。
+		if wd, werr := os.Getwd(); werr == nil {
+			note := fmt.Sprintf("用户名：%s\n新密码：%s\n\n登录控制台后请尽快改掉，然后删除本文件。\n", who, pw)
+			_ = os.WriteFile(filepath.Join(wd, "管理员新密码.txt"), []byte(note), 0o600)
+			fmt.Printf("已写入：%s\n", filepath.Join(wd, "管理员新密码.txt"))
+		}
+		return
+	}
+
 	admin, err := st.EnsureAdminUser(cfg.AdminUser, cfg.AdminPassword)
 	if err != nil {
 		log.Fatalf("ensure admin user: %v", err)
 	}
-	if err := st.AssignOrphanRowsToUser(admin.ID); err != nil {
-		log.Printf("assign orphan rows: %v", err)
+	if admin.ID > 0 {
+		if err := st.AssignOrphanRowsToUser(admin.ID); err != nil {
+			log.Printf("assign orphan rows: %v", err)
+		}
+	} else {
+		log.Printf("还没有管理员账号，请打开控制台完成初始化")
 	}
 	_ = st.SetRegistrationEnabled(st.RegistrationEnabled())
 

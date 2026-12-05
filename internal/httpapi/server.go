@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/trae/runninghub2api/internal/accounts"
@@ -39,6 +40,8 @@ type Server struct {
 	browserLogin *browserlogin.Manager
 	// imageCatalog caches the quick-creation (QC) image models + param schemas.
 	imageCatalog imageCatalogCache
+	// setupMu serialises first-admin creation so only one account can claim it.
+	setupMu sync.Mutex
 }
 
 func New(cfg config.Config, st *store.Store, pool *accounts.Pool, worker *tasks.Worker, dailyClaimer *accounts.DailyLoginClaimer) *Server {
@@ -102,6 +105,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/keys", s.withActor(s.handleUserKeys))
 	s.mux.HandleFunc("/api/keys/", s.withActor(s.handleUserKeyByID))
 	s.mux.HandleFunc("/api/registration", s.handleRegistrationStatus)
+	s.mux.HandleFunc("/api/setup/status", s.handleSetupStatus)
+	s.mux.HandleFunc("/api/service/info", s.withActor(s.handleServiceInfo))
 
 	s.mux.HandleFunc("/admin/settings", s.withActor(s.handleAdminSettings))
 	s.mux.HandleFunc("/admin/credentials", s.withAdmin(s.handleAdminCredentials))
@@ -203,6 +208,49 @@ func (s *Server) handleRegistrationStatus(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"enabled": s.store.RegistrationEnabled()})
 }
 
+// needsSetup reports whether the instance has no admin yet, i.e. it still needs
+// the first-run "create admin account" step.
+func (s *Server) needsSetup() bool {
+	n, err := s.store.CountAdmins()
+	return err == nil && n == 0
+}
+
+func (s *Server) handleSetupStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"needs_setup":          s.needsSetup(),
+		"registration_enabled": s.store.RegistrationEnabled(),
+	})
+}
+
+// serviceStartedAt 用于在控制台展示服务已经跑了多久。
+var serviceStartedAt = time.Now()
+
+// handleServiceInfo 给控制台的「服务概览」卡片提供地址、版本、可用性。
+func (s *Server) handleServiceInfo(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	addr := s.cfg.Addr
+	if strings.HasPrefix(addr, ":") {
+		addr = "127.0.0.1" + addr
+	}
+	accounts, _ := s.store.ListAccounts(0)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":             true,
+		"addr":           addr,
+		"version":        config.Version,
+		"uptime_seconds": int(time.Since(serviceStartedAt).Seconds()),
+		"accounts":       len(accounts),
+		"workers":        s.cfg.Workers,
+		"data_dir":       s.cfg.DataDir,
+	})
+}
+
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -249,10 +297,6 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	if !s.store.RegistrationEnabled() {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "公开注册已关闭，请联系管理员"})
-		return
-	}
 	var body struct {
 		Username string `json:"username"`
 		Password string `json:"password"`
@@ -267,12 +311,34 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "用户名至少 3 位，密码至少 6 位"})
 		return
 	}
+
+	// 没有任何管理员时，这个注册就是首次初始化：直接建成管理员，
+	// 且不受「公开注册已关闭」限制（此时还没有人能去打开那个开关）。
+	s.setupMu.Lock()
+	firstAdmin := s.needsSetup()
+	if !firstAdmin && !s.store.RegistrationEnabled() {
+		s.setupMu.Unlock()
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "公开注册已关闭，请联系管理员"})
+		return
+	}
+	role := store.RoleUser
+	if firstAdmin {
+		role = store.RoleAdmin
+	}
 	hash, err := store.HashPassword(pass)
 	if err != nil {
+		s.setupMu.Unlock()
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
-	u, err := s.store.CreateUser(user, hash, store.RoleUser)
+	u, err := s.store.CreateUser(user, hash, role)
+	if err == nil && firstAdmin {
+		// 初始化出来的管理员接管之前无主的数据。
+		if aerr := s.store.AssignOrphanRowsToUser(u.ID); aerr != nil {
+			log.Printf("assign orphan rows: %v", aerr)
+		}
+	}
+	s.setupMu.Unlock()
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
@@ -287,6 +353,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		"username": u.Username,
 		"role":     u.Role,
 		"user_id":  u.ID,
+		"setup":    firstAdmin,
 	})
 }
 

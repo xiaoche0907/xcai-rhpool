@@ -15,9 +15,34 @@ const accountsPath = computed(() => `${base.value}/accounts`)
 const accounts = ref([])
 const tasks = ref([])
 const health = ref(null)
+const info = ref(null)
+const copied = ref(false)
 const error = ref('')
 let timer
 const toolbarButtonClass = 'h-8 justify-center px-3 text-xs'
+
+const uptimeLabel = computed(() => {
+  const sec = Number(info.value?.uptime_seconds || 0)
+  if (!sec) return '刚刚启动'
+  const d = Math.floor(sec / 86400)
+  const h = Math.floor((sec % 86400) / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  if (d) return `${d} 天 ${h} 小时`
+  if (h) return `${h} 小时 ${m} 分`
+  return `${Math.max(1, m)} 分钟`
+})
+
+async function copyAddr() {
+  const addr = info.value?.addr
+  if (!addr) return
+  try {
+    await navigator.clipboard.writeText(`http://${addr}`)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 1600)
+  } catch {
+    copied.value = false
+  }
+}
 
 function parseCoins(v) {
   const n = Number(String(v ?? '').replace(/[^\d.-]/g, ''))
@@ -159,9 +184,10 @@ async function refresh() {
   error.value = ''
   try {
     health.value = await api.health()
-    const [acc, task] = await Promise.all([api.listAccounts(), api.listAdminTasks()])
+    const [acc, task, svc] = await Promise.all([api.listAccounts(), api.listAdminTasks(), api.serviceInfo()])
     accounts.value = acc.data || []
     tasks.value = task.data || []
+    info.value = svc || null
   } catch (e) {
     error.value = e.message || String(e)
   }
@@ -177,12 +203,39 @@ onUnmounted(() => clearInterval(timer))
 <template>
   <div class="relative space-y-5">
     <PagePanel class="space-y-5">
+      <section
+        class="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border/80 bg-card px-4 py-3"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+            <span class="absolute inset-0 rounded-full opacity-25" :class="health?.ok ? 'bg-[hsl(var(--tone-success-strong))]' : 'bg-muted-foreground'" />
+            <span class="relative m-auto h-1.5 w-1.5 rounded-full" :class="health?.ok ? 'bg-[hsl(var(--tone-success-strong))]' : 'bg-muted-foreground/70'" />
+          </span>
+          <span class="text-sm font-medium text-foreground">{{ health?.ok ? '服务运行中' : '服务未响应' }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors duration-200 hover:border-[hsl(var(--primary)_/_0.45)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring)/0.5)]"
+          title="复制控制台地址"
+          @click="copyAddr"
+        >
+          {{ info?.addr || '—' }}
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="9" y="9" width="12" height="12" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          </svg>
+        </button>
+
+        <span class="text-xs text-muted-foreground">版本 {{ info?.version || '—' }}</span>
+        <span class="text-xs text-muted-foreground">已运行 {{ uptimeLabel }}</span>
+        <span class="text-xs text-muted-foreground">号池 {{ pool.total }} 个</span>
+        <span v-if="copied" class="text-xs text-[hsl(var(--tone-success-strong))]">地址已复制</span>
+        <span class="ml-auto text-xs text-muted-foreground">托盘图标里的管理器可启动 / 停止服务</span>
+      </section>
+
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-muted-foreground">
-          号池容量 · 积分 · 任务吞吐统计
-          <span class="mx-1.5 text-border">·</span>
-          {{ health?.ok ? '服务正常' : '检测中' }}
-        </p>
+        <p class="text-sm text-muted-foreground">号池容量 · 积分 · 任务吞吐统计</p>
         <div class="flex flex-wrap gap-2">
           <RouterLink
             :to="tasksPath"

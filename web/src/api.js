@@ -77,6 +77,8 @@ export const api = {
   register: (username, password) =>
     request('/api/register', { method: 'POST', body: { username, password }, auth: false }),
   registrationStatus: () => request('/api/registration', { auth: false }),
+  setupStatus: () => request('/api/setup/status', { auth: false }),
+  serviceInfo: () => request('/api/service/info'),
   logout: () => request('/api/logout', { method: 'POST' }),
   me: () => request('/api/me'),
   console: () => request('/api/console'),

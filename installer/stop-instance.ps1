@@ -9,7 +9,7 @@ $root = (Resolve-Path -LiteralPath $AppDir -ErrorAction SilentlyContinue).Path
 if (-not $root) { exit 0 }
 $prefix = $root.TrimEnd('\') + '\'
 
-Get-Process rh2api, RH2API-Starter -ErrorAction SilentlyContinue |
+Get-Process rh2api, RH2API-Tray -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) } |
     ForEach-Object {
         Write-Output ("停止 " + $_.ProcessName + " (" + $_.Id + ")")

@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// Version 会被安装包、控制台概览和 /api/service/info 共用。
+const Version = "1.0.0"
+
 type Config struct {
 	Addr          string
 	AdminUser     string
@@ -86,7 +89,9 @@ func Load() Config {
 		apiKey = adminKey
 	}
 
-	adminPassword := env("RH2API_ADMIN_PASSWORD", "admin123")
+	// 默认留空：没有显式配置时不自动创建管理员，交给首次打开控制台注册。
+	// 这样新装实例不会带着 admin123 之类的弱口令上线。
+	adminPassword := env("RH2API_ADMIN_PASSWORD", "")
 
 	return Config{
 		Addr:          env("RH2API_ADDR", ":8088"),

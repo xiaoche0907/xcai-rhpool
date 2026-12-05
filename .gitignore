@@ -4,6 +4,8 @@
 .env.*.local
 .tmp_key
 *.tmp_key
+管理员新密码.txt
+首次登录.txt
 docker-compose.override.yml
 *.pem
 *.key

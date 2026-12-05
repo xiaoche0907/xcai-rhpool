@@ -37,7 +37,7 @@ XCAI-RHPool 是一个运行在本机的反向代理网关。它把 RunningHub「
 | 团队积分计费 | 请求头携带 `X-Team-Id` 走团队钱包；扫码登录后自动绑定所属团队空间 |
 | 空间切换 | 号池里按账号在「个人 / 团队」之间切换，团队列表从上游实时拉取 |
 | Web 控制台 | 号池、API Key、任务队列、运行日志、余额刷新 |
-| Windows 安装包 | 单文件安装器，内嵌前端，无需 Go / Node 环境 |
+| Windows 安装包 | 图形安装向导 + 托盘管理器，内嵌前端，无需 Go / Node 环境 |
 | 视频链路 | `POST /v1/videos` 保留原有 WebApp 异步生视频能力 |
 
 ## 系统要求
@@ -51,9 +51,16 @@ XCAI-RHPool 是一个运行在本机的反向代理网关。它把 RunningHub「
 1. 到 [Releases](https://github.com/xiaoche0907/xcai-rhpool/releases/latest) 下载 `RH2API-Setup-v1.0.0.exe`。
 2. 双击运行，按向导点「下一步」。第一步选择安装范围：「仅为我安装」不需要管理员权限，装到 `%LOCALAPPDATA%\Programs\RH2API`；「为所有用户安装」装到 `Program Files`，需要管理员授权。
 3. 接着选择安装目录、是否创建桌面快捷方式、是否开机自启。
-4. 完成页勾选「立即启动」，会自动拉起服务并打开控制台，同时弹窗显示管理员账号与随机生成的密码（密码也保存在安装目录的「首次登录.txt」）。
+4. 完成页勾选「立即启动」，托盘出现管理器图标，浏览器自动打开控制台的「创建管理员」页面。
+5. 填一个账号和密码（账号≥3 位，密码≥6 位），点「创建管理员并进入控制台」。第一个创建的账号就是管理员，创建后自动登录。
 
 > 安装包没有代码签名，首次运行 Windows SmartScreen 会提示「未知发布者」，点「更多信息 → 仍要运行」即可。
+
+### 托盘管理器
+
+程序常驻系统托盘，关掉浏览器不影响服务运行。图标绿色表示服务运行中，灰色表示已停止，鼠标悬停可看到当前地址。
+
+右键菜单提供：打开控制台、启动服务、停止服务、查看运行日志、打开安装目录、开机自动启动、退出管理器。「停止服务」只结束本安装目录下的实例，不影响同机其它副本。
 
 安装器基于 Inno Setup，支持标准命令行参数，便于批量部署：
 
@@ -70,11 +77,15 @@ RH2API-Setup-v1.0.0.exe /ALLUSERS                        # 为所有用户安装
 
 ## 快速上手
 
+**第零步，创建管理员。** 首次打开控制台会进入「创建管理员账号」页面，填账号和密码即可，创建后自动登录。
+
 **第一步，登录账号。** 控制台 → 号池管理 → 扫码登录，用手机微信扫码或手机号验证码登录 RunningHub。登录成功后网关会读取 token 并自动绑定你所属的团队，后续出图默认走团队积分。
 
 **第二步，创建 API Key。** 控制台 → API Key → 新建，复制 `rh_` 开头的明文 Key。
 
 **第三步，客户端填地址。** 渠道地址填 `http://127.0.0.1:8088`。注意**不要加 `/v1`**，客户端会自动拼接；多写一层会变成 `/v1/v1` 报错。
+
+> 忘记管理员密码：在安装目录执行 `.\rh2api.exe -reset-admin`，会打印新生成的随机密码。
 
 ## 接口说明
 
@@ -146,8 +157,8 @@ curl http://127.0.0.1:8088/v1/images/edits \
 | `RH2API_ADDR` | `127.0.0.1:8088` | 监听地址。局域网访问改成 `:8088` |
 | `RH2API_DATA_DIR` | `./data` | 数据库与上传文件目录 |
 | `RH2API_WEB_DIR` | `./web/dist` | 控制台静态文件目录 |
-| `RH2API_ADMIN_USER` | `admin` | 控制台管理员账号 |
-| `RH2API_ADMIN_PASSWORD` | 安装时随机生成 | 控制台管理员密码 |
+| `RH2API_ADMIN_USER` | `admin` | 控制台管理员账号（仅当下面配置了密码时用于自动建号） |
+| `RH2API_ADMIN_PASSWORD` | 空 | 留空则由控制台首次打开时注册管理员；填写则启动时自动建该账号（服务器/容器部署用） |
 | `RH2API_BASE_URL` | `https://www.runninghub.cn` | 上游站点地址 |
 | `RH2API_WEBAPP_ID` | `2099427470494662657` | 快捷创作应用 ID |
 | `RH2API_WORKERS` | `2` | 任务并发数 |
@@ -178,7 +189,7 @@ go run ./cmd/runninghub2api
 安装包用 [Inno Setup](https://jrsoftware.org/isinfo.php) 6 生成，脚本在 `installer/installer.iss`。
 
 ```powershell
-.\build_setup.ps1              # 完整构建：前端 → 主程序 → 启动器 → 安装包
+.\build_setup.ps1              # 完整构建：前端 → 主程序 → 托盘管理器 → 安装包
 .\build_setup.ps1 -SkipWeb     # 跳过前端构建
 ```
 
@@ -192,7 +203,7 @@ Linux 下可直接用二进制 + systemd 部署（`deploy/` 目录内有 unit �
 
 ```
 cmd/runninghub2api/   主程序入口
-cmd/setup/            Windows 安装器（内嵌 payload）
+cmd/tray/             托盘管理器（状态、启停、首次初始化）
 internal/httpapi/     HTTP 路由、OpenAI 兼容层、模型参数映射
 internal/provider/    上游 RunningHub 客户端（鉴权、QC、WebApp）
 internal/store/       SQLite 数据层
@@ -217,10 +228,13 @@ docs/                 接口文档与模型字段快照
 账号没有绑定团队，走到了个人余额（通常为 0）。控制台 → 号池管理 → 操作 → 空间，选择团队即可；重新扫码登录也会自动绑定。
 
 **端口 8088 被占用**
-安装时会自动从 8089 起找一个空闲端口，实际地址以安装完成时打印的为准，也可以看 `.env` 里的 `RH2API_ADDR`。
+启动时会自动从 8089 起找一个空闲端口，实际地址以托盘悬浮提示或控制台概览里的为准，也可以看 `.env` 里的 `RH2API_ADDR`。
 
 **服务起不来**
-看安装目录下 `logs/start.err.log`，绝大多数是端口占用或数据目录权限问题。
+看安装目录下 `logs/start.err.log`，绝大多数是端口占用或数据目录权限问题。也可以用托盘的「启动服务」重试一次。
+
+**忘记管理员密码**
+在安装目录执行 `.\rh2api.exe -reset-admin`，会打印新生成的随机密码。想指定账号就加用户名：`.\rh2api.exe -reset-admin 账号名`。
 
 ## 免责声明
 
