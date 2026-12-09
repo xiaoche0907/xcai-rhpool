@@ -5,10 +5,12 @@ import { api } from '@/api'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
+  // 登录方式由调用方的按钮决定：扫码入口只扫码，手机号入口只走手机号，弹窗内不再切换。
+  loginMode: { type: String, default: 'wechat' },
 })
 const emit = defineEmits(['close', 'created'])
 
-const mode = ref('sms') // sms | wechat
+const mode = ref('') // '' | sms | wechat（未选时什么都不启动）
 const sessionId = ref('')
 const status = ref('')
 const step = ref('')
@@ -141,6 +143,13 @@ async function refreshQR() {
 }
 
 async function start(nextMode) {
+  // 切换方式时先把上一个后台会话收掉，否则会同时挂着两个浏览器
+  // （点了扫码却在跑手机号的那个）。
+  if (sessionId.value) {
+    const old = sessionId.value
+    sessionId.value = ''
+    api.cancelBrowserLogin(old).catch(() => {})
+  }
   reset()
   mode.value = nextMode
   status.value = 'waiting'
@@ -150,21 +159,18 @@ async function start(nextMode) {
     sessionId.value = res.id
     timer = setInterval(poll, 2000)
     if (nextMode === 'wechat') {
-      // 二维码渲染比页面加载慢，轮几次再取
-      for (let i = 0; i < 8 && !qr.value; i += 1) {
-        if (i) await new Promise((r) => setTimeout(r, 1500))
-        await loadQR()
+      // 等会话真正进入扫码态再取二维码：页面还没切到旧版就截图只能拿到黑块。
+      // 期间 poll 会刷新 step，这里不再并发猛打接口。
+      for (let i = 0; i < 30; i += 1) {
+        if (step.value === 'scanning' || status.value === 'failed') break
+        await new Promise((r) => setTimeout(r, 800))
       }
+      if (status.value === 'waiting') await loadQR()
     }
   } catch (e) {
     status.value = 'failed'
     message.value = e.message || '打开登录页失败'
   }
-}
-
-async function switchMode(next) {
-  if (next === mode.value) return
-  await start(next)
 }
 
 async function sendSMS() {
@@ -216,7 +222,8 @@ watch(
   () => props.open,
   (v) => {
     if (v) {
-      start(mode.value)
+      // 入口已经区分了扫码/手机号：打开就按传入的方式启动，不做二次选择。
+      start(props.loginMode)
       return
     }
     // 关弹窗就把后台浏览器收掉，避免留下占用
@@ -236,32 +243,17 @@ onUnmounted(() => {
 <template>
   <ModalShell
     :open="open"
-    title="登录 RunningHub 账号"
-    description="全程在控制台完成：手机号收验证码登录，或直接扫微信二维码。登录成功后自动带 token 和指纹入库。"
+    :title="mode === 'sms' ? '手机号登录 RunningHub' : '扫码登录 RunningHub'"
+    :description="
+      mode === 'sms'
+        ? '填 RunningHub 绑定/注册的手机号，收验证码登录，成功后自动带 token 和指纹入库。'
+        : '用微信扫码确认登录，成功后自动带 token 和指纹入库。'
+    "
     size-class="max-w-xl"
     close-on-overlay
     @close="emit('close')"
   >
     <div class="space-y-4">
-      <div class="flex gap-2">
-        <button
-          type="button"
-          class="rounded-xl border px-3 py-1.5 text-sm transition"
-          :class="mode === 'sms' ? 'border-primary bg-primary/10 font-medium' : 'border-border text-muted-foreground'"
-          @click="switchMode('sms')"
-        >
-          手机号验证码
-        </button>
-        <button
-          type="button"
-          class="rounded-xl border px-3 py-1.5 text-sm transition"
-          :class="mode === 'wechat' ? 'border-primary bg-primary/10 font-medium' : 'border-border text-muted-foreground'"
-          @click="switchMode('wechat')"
-        >
-          微信扫码
-        </button>
-      </div>
-
       <div v-if="mode === 'sms'" class="space-y-3">
         <label class="block space-y-1.5">
           <span class="text-xs font-medium text-muted-foreground">手机号</span>
@@ -281,7 +273,7 @@ onUnmounted(() => {
         </label>
       </div>
 
-      <div v-else class="space-y-2">
+      <div v-else-if="mode === 'wechat'" class="space-y-2">
         <div class="flex items-center justify-center rounded-xl border border-border bg-white p-3">
           <img v-if="qr" :src="`data:image/png;base64,${qr}`" alt="微信登录二维码" class="h-44 w-44" />
           <p v-else class="py-14 text-xs text-muted-foreground">

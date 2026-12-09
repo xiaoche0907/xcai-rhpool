@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -80,8 +81,20 @@ func (s *Server) Handler() http.Handler {
 			log.Printf("[access] %s %s -> %d (%s)", r.Method, r.URL.Path, rec.status, time.Since(started).Round(time.Millisecond))
 			return
 		}
-		s.mux.ServeHTTP(w, r)
+		s.serveSafe(w, r)
 	})
+}
+
+// serveSafe 兜住 handler 里的 panic，转成 JSON 500：
+// 否则 panic 会让连接直接断掉，前端只能看到一句 Failed to fetch。
+func (s *Server) serveSafe(w http.ResponseWriter, r *http.Request) {
+	defer func() {
+		if rec := recover(); rec != nil {
+			log.Printf("[recover] %s %s panic: %v\n%s", r.Method, r.URL.Path, rec, debug.Stack())
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": fmt.Sprintf("服务内部错误: %v", rec)})
+		}
+	}()
+	s.mux.ServeHTTP(w, r)
 }
 
 // accessRecorder remembers the status code for the /v1 access log.

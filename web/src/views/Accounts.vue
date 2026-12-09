@@ -26,6 +26,8 @@ const batchBusy = ref(false)
 const showImport = ref(false)
 const showAdd = ref(false)
 const showBrowserLogin = ref(false)
+// 登录入口按方式拆分：扫码和手机号各自一个按钮，弹窗内不再切换。
+const loginMode = ref('wechat')
 const showSpace = ref(false)
 const spaceRow = ref(null)
 const spaceTeams = ref([])
@@ -1210,9 +1212,17 @@ onUnmounted(() => {
               size="sm"
               variant="outline"
               :root-class="toolbarButtonClass"
-              @click="error = ''; showBrowserLogin = true"
+              @click="error = ''; loginMode = 'wechat'; showBrowserLogin = true"
             >
               扫码登录
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              :root-class="toolbarButtonClass"
+              @click="error = ''; loginMode = 'sms'; showBrowserLogin = true"
+            >
+              手机号登录
             </Button>
             <Button size="sm" :root-class="toolbarButtonClass" @click="openAdd">
               添加账号
@@ -1461,6 +1471,7 @@ onUnmounted(() => {
 
     <BrowserLoginModal
       :open="showBrowserLogin"
+      :login-mode="loginMode"
       @close="showBrowserLogin = false"
       @created="onBrowserLoginCreated"
     />

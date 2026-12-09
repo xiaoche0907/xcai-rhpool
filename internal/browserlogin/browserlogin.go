@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -89,6 +90,8 @@ type Session struct {
 type Manager struct {
 	mu       sync.Mutex
 	sessions map[string]*Session
+	// 每个会话一把二维码操作锁（run() 与前端接口会同时取二维码）
+	qrLocks  sync.Map
 	execPath string
 	timeout  time.Duration
 }
@@ -108,6 +111,7 @@ func (m *Manager) browserPath() (string, error) {
 		return "", fmt.Errorf("RH2API_BROWSER_PATH 不存在: %s", m.execPath)
 	}
 	for _, c := range []string{
+		// Edge 优先（系统自带，用户机器上一定有）；没有 Edge 才退到 Chrome。
 		`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
 		`C:\Program Files\Microsoft\Edge\Application\msedge.exe`,
 		`C:\Program Files\Google\Chrome\Application\chrome.exe`,
@@ -320,18 +324,60 @@ func (m *Manager) QRCode(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var buf []byte
-	if err := chromedp.Run(task, chromedp.Screenshot(qrSelector, &buf, chromedp.ByQuery)); err != nil {
-		// 二维码区域没渲染出来，尝试重新切到微信登录页
-		var r string
-		_ = chromedp.Run(task, chromedp.Evaluate(clickWechatTab, &r), chromedp.Sleep(1500*time.Millisecond))
-		if err2 := chromedp.Run(task, chromedp.Screenshot(qrSelector, &buf, chromedp.ByQuery)); err2 != nil {
-			return "", fmt.Errorf("二维码未就绪：%v", err2)
+	// 同一会话的截图串行执行：run() 和前端接口都会调到这里，
+	// 并发抢同一个 context 容易在 chromedp 内部炸出 close of closed channel。
+	lock := m.qrLock(id)
+	lock.Lock()
+	defer lock.Unlock()
+
+	// 页面还在导航/切旧版时截图，只能截到未渲染的黑块。
+	// 先等二维码图片真正下载完（自然宽度有值），再截。
+	waitOK := false
+	var lastState string
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		if task.Err() != nil {
+			log.Printf("[browser] %s qrcode ctx done before shot: %v (last=%s)", id, task.Err(), lastState)
+			return "", fmt.Errorf("浏览器已退出，请重试")
 		}
+		var st string
+		if err := safeRun(task, chromedp.Evaluate(qrLoadedJS, &st)); err != nil {
+			log.Printf("[browser] %s qrcode eval err: %v (last=%s)", id, err, lastState)
+			return "", fmt.Errorf("读取二维码失败: %v", err)
+		}
+		lastState = st
+		if st == "ok" {
+			waitOK = true
+			break
+		}
+		time.Sleep(500 * time.Millisecond)
 	}
+	var buf []byte
+	if err := safeRun(task, chromedp.Screenshot(qrSelector, &buf, chromedp.ByQuery)); err != nil {
+		log.Printf("[browser] %s qrcode shot err: %v (state=%s wait=%v)", id, err, lastState, waitOK)
+		return "", fmt.Errorf("二维码未就绪：%v", err)
+	}
+	log.Printf("[browser] %s qrcode shot ok bytes=%d state=%s", id, len(buf), lastState)
 	b64 := base64.StdEncoding.EncodeToString(buf)
 	m.update(id, func(s *Session) { s.QRBase64 = b64 })
 	return b64, nil
+}
+
+// qrLock 每个会话一把锁，避免 run() 与 HTTP 接口同时操作同一个浏览器 context。
+func (m *Manager) qrLock(id string) *sync.Mutex {
+	v, _ := m.qrLocks.LoadOrStore(id, &sync.Mutex{})
+	return v.(*sync.Mutex)
+}
+
+// safeRun 包装 chromedp.Run：会话 context 已失效时 chromedp 内部会 panic，
+// 这里收回成普通错误，避免拖垮 HTTP handler 让前端只剩一句 Failed to fetch。
+func safeRun(ctx context.Context, actions ...chromedp.Action) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("浏览器会话已失效: %v", r)
+		}
+	}()
+	return chromedp.Run(ctx, actions...)
 }
 
 // RefreshQR 重新取二维码（扫码页过期时用）。
@@ -341,11 +387,49 @@ func (m *Manager) RefreshQR(id string) (string, error) {
 		return "", err
 	}
 	var r string
-	_ = chromedp.Run(task, chromedp.Evaluate(clickWechatTab, &r), chromedp.Sleep(1200*time.Millisecond))
+	_ = safeRun(task, chromedp.Evaluate(clickWechatTab, &r), chromedp.Sleep(1200*time.Millisecond))
 	return m.QRCode(id)
 }
 
 const qrSelector = `img[src*="showqrcode"]`
+
+// switchToLegacyHome 在官网上点「旧版首页」：新版主文档只有 srcdoc iframe，
+// 登录按钮、扫码弹窗都在旧版页面里。
+const switchToLegacyHome = `(function(){
+  if(document.querySelector('.login-btn')) return 'already-legacy';
+  var b=document.querySelector('.home-version-switch');
+  if(!b) return 'no-switch';
+  b.click();
+  return 'switched';
+})()`
+
+// ensureLegacyHome 等新版空壳渲染完再切旧版，最多等 20 秒。
+func ensureLegacyHome(ctx context.Context) {
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		var st string
+		if err := chromedp.Run(ctx, chromedp.Evaluate(switchToLegacyHome, &st)); err != nil {
+			return
+		}
+		if st == "already-legacy" {
+			return
+		}
+		if st == "switched" {
+			time.Sleep(1800 * time.Millisecond)
+			return
+		}
+		time.Sleep(700 * time.Millisecond)
+	}
+}
+
+// qrLoadedJS 判断二维码图片是否真的下载完成（节点存在 ≠ 图片可用）。
+const qrLoadedJS = `(function(){
+  var i=document.querySelector('img[src*="showqrcode"]');
+  if(!i) return 'no-img';
+  if(!i.complete) return 'loading';
+  if(!i.naturalWidth) return 'broken';
+  return 'ok';
+})()`
 
 // prepare 打开登录弹窗并切到目标登录方式（页面是异步渲染的，全程带重试）。
 func (m *Manager) prepare(ctx context.Context, mode string) error {
@@ -541,26 +625,34 @@ func (m *Manager) run(ctx context.Context, cancel context.CancelFunc, s *Session
 	m.update(s.ID, func(x *Session) { x.task = taskCtx; x.cancel = cancel })
 	close(s.ready)
 
-	site := "https://www.runninghub.ai"
-	if mode == ModeWechat {
-		site = "https://www.runninghub.cn"
-	}
-	if err := chromedp.Run(taskCtx, chromedp.Navigate(site+"/zh-cn")); err != nil {
+	// 两种登录方式都走国内站：账号体系在 www.runninghub.cn，.ai 是旧站且账号不互通。
+	site := "https://www.runninghub.cn"
+	log.Printf("[browser] %s launching %s mode=%s", s.ID, execPath, mode)
+	// 站点改版后 /zh-cn 语言前缀会返回 401，只有站点根路径可用。
+	if err := chromedp.Run(taskCtx, chromedp.Navigate(site)); err != nil {
+		log.Printf("[browser] %s navigate err: %v", s.ID, err)
 		m.update(s.ID, func(x *Session) {
 			x.Status = StatusFailed
 			x.Message = "打开 RunningHub 失败: " + err.Error()
 		})
 		return
 	}
+	log.Printf("[browser] %s navigated", s.ID)
 	_ = chromedp.Run(taskCtx, chromedp.Sleep(2500*time.Millisecond))
+	// 新首页把游客页塞进 srcdoc iframe，主文档里没有登录按钮，
+	// 要先点「旧版首页」切回 antd 版页面，登录入口才会出现。
+	ensureLegacyHome(taskCtx)
+	log.Printf("[browser] %s legacy home ensured", s.ID)
 
 	if err := m.prepare(taskCtx, mode); err != nil {
+		log.Printf("[browser] %s prepare err: %v", s.ID, err)
 		m.update(s.ID, func(x *Session) {
 			x.Status = StatusFailed
 			x.Message = err.Error()
 		})
 		return
 	}
+	log.Printf("[browser] %s prepared mode=%s", s.ID, mode)
 	switch mode {
 	case ModeSMS:
 		m.update(s.ID, func(x *Session) {
@@ -568,10 +660,9 @@ func (m *Manager) run(ctx context.Context, cancel context.CancelFunc, s *Session
 			x.Message = "请输入手机号，点「发送验证码」"
 		})
 	case ModeWechat:
+		// 二维码由前端点开弹窗后主动来取：这里不再自己截一张，
+		// 否则两条路径同时操作浏览器会互相打断。
 		m.update(s.ID, func(x *Session) { x.Step = StepScanning; x.Message = "请用微信扫码登录" })
-		if _, err := m.QRCode(s.ID); err != nil {
-			m.update(s.ID, func(x *Session) { x.Message = "二维码加载中，可点「刷新二维码」重试" })
-		}
 	default:
 		m.update(s.ID, func(x *Session) {
 			x.Step = StepAwaitPhone
@@ -593,7 +684,8 @@ func (m *Manager) run(ctx context.Context, cancel context.CancelFunc, s *Session
 		default:
 		}
 		var raw string
-		if err := chromedp.Run(taskCtx, chromedp.Evaluate(probeJS, &raw)); err != nil {
+		if err := safeRun(taskCtx, chromedp.Evaluate(probeJS, &raw)); err != nil {
+			log.Printf("[browser] %s probe err: %v", s.ID, err)
 			m.update(s.ID, func(x *Session) {
 				if x.Status == StatusWaiting {
 					x.Status = StatusFailed
@@ -658,9 +750,17 @@ const openLoginModal = `(function(){
 })()`
 
 const clickPhoneTab = `(function(){
-  var b=document.querySelector('.ant-modal button.ai-site-extra')||document.querySelector('button.ai-site-extra');
-  if(!b) return 'no-phone-tab';
-  b.click(); return 'ok';
+  var modal=document.querySelector('.ant-modal');
+  if(!modal) return 'no-modal';
+  if(modal.querySelector('input[type=tel]')) return 'already-phone';
+  var b=modal.querySelector('button.ai-site-extra')||document.querySelector('button.ai-site-extra');
+  if(b){ b.click(); return 'ok-class'; }
+  var els=modal.querySelectorAll('button,[role=tab],div,span');
+  for(var i=0;i<els.length;i++){
+    var t=(els[i].innerText||'').trim();
+    if(t==='手机号验证码'||t==='手机号登录'||t==='手机号'){ els[i].click(); return 'ok-text:'+t; }
+  }
+  return 'no-phone-tab';
 })()`
 
 const clickWechatTab = `(function(){

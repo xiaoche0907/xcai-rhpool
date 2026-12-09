@@ -2,7 +2,7 @@
 ; 编译：ISCC.exe installer.iss
 
 #define AppName "RunningHub 反代网关"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppPublisher "XCAI"
 #define AppURL "https://github.com/xiaoche0907/xcai-rhpool"
 
@@ -15,7 +15,7 @@ AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 AppUpdatesURL={#AppURL}/releases
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
 VersionInfoDescription={#AppName} 安装程序

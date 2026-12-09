@@ -59,6 +59,8 @@ func (s *Server) handleModels(w http.ResponseWriter, r *http.Request) {
 		} else {
 			list = append(list, s.catalogImageModelEntries()...)
 		}
+		// 已接入的应用模板（webappId 工作流）也作为图片模型暴露。
+		list = append(list, s.templateImageModelEntries()...)
 		if v := q.Get("include"); v == "legacy" || v == "all" {
 			list = append(list, openAIModelCatalog()...)
 		}
@@ -72,6 +74,15 @@ func (s *Server) handleModels(w http.ResponseWriter, r *http.Request) {
 	if ok {
 		writeJSON(w, http.StatusOK, m)
 		return
+	}
+	// 应用模板模型详情（model=模板 slug / tpl_xxx / webappId 都认）
+	if tpl, hit := s.findImageTemplate(path); hit {
+		for _, e := range s.templateImageModelEntries() {
+			if strings.EqualFold(e.ID, templateSlug(tpl)) {
+				writeJSON(w, http.StatusOK, e)
+				return
+			}
+		}
 	}
 	if g, hit := s.findImageGroup(path); hit {
 		writeJSON(w, http.StatusOK, imageGroupDetail(g))
@@ -100,6 +111,11 @@ func (s *Server) handleImageGenerations(w http.ResponseWriter, r *http.Request) 
 	}
 	if parsed, err := s.parseImageRequest(r); err == nil && strings.TrimSpace(parsed.Model) != "" {
 		hasRefs := len(parsed.URLs) > 0 || len(parsed.Files) > 0
+		// 应用模板（webappId 接入的工作流）当图片模型用：PS 插件直接选它就能跑。
+		if tpl, ok := s.findImageTemplate(parsed.Model); ok {
+			s.handleTemplateImageGenerations(w, r, parsed, tpl)
+			return
+		}
 		if g, ok := s.findImageGroup(parsed.Model); ok {
 			if m, hit := g.Pick(hasRefs); hit {
 				s.handleQCImageGenerations(w, r, parsed, m)
